@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth Map Analytics · AI Teacher Programme</title>
+<link rel="icon" href="../assets/truth-map-logo.png">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<!-- Shared with the Truth Map: generated from .env by `npm run dashboard:config` (git-ignored) -->
+<script src="../truth-map-config.js" onerror="console.warn('[Analytics] ../truth-map-config.js not found: run npm run dashboard:config')"></script>
+</head>
+<body>
+
+<!-- ── MASTHEAD ─────────────────────────────────────────────── -->
+<header class="masthead">
+  <div class="mh-top">
+    <div>
+      <div class="masthead-eyebrow">Truth Map Analytics · <span id="eyebrow-scope">AI Teacher Programme</span></div>
+      <h1 id="mh-title">Our learners, and the world around them</h1>
+    </div>
+    <div class="mh-actions">
+      <span id="live-badge" class="live-badge">◌ Connecting…</span>
+      <button class="btn ghost" id="refresh-btn" title="Fetch fresh numbers from the API now">↻ Refresh</button>
+      <label class="auto-ref" title="Re-query the API on a timer"><input type="checkbox" id="auto-ref" checked> Auto <span id="auto-ref-in"></span></label>
+      <span id="org-scope"></span>
+      <button class="btn ghost" id="auth-btn">Sign in</button>
+      <button class="btn ghost" id="admin-btn">🔒 Admin</button>
+    </div>
+  </div>
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi" data-kpi="countries"><div class="kpi-n" id="k-countries">—</div><div class="kpi-l">Countries with learners</div></div>
+    <div class="kpi" data-kpi="registered"><div class="kpi-n" id="k-registered">—</div><div class="kpi-l" id="k-registered-l">Registered learners</div></div>
+    <div class="kpi" data-kpi="loggedin"><div class="kpi-n" id="k-loggedin">—</div><div class="kpi-l">Logged in at least once</div></div>
+    <div class="kpi" data-kpi="enrolled"><div class="kpi-n" id="k-enrolled">—</div><div class="kpi-l">Enrolled · this course</div></div>
+    <div class="kpi" data-kpi="completed"><div class="kpi-n" id="k-completed">—</div><div class="kpi-l">Completed · this course</div></div>
+    <div class="kpi" data-kpi="female"><div class="kpi-n" id="k-female">—</div><div class="kpi-l">Female share</div></div>
+    <div class="kpi" data-kpi="risk"><div class="kpi-n" id="k-risk">—</div><div class="kpi-l">Learners at risk</div></div>
+    <div class="kpi" data-kpi="triggers"><div class="kpi-n" id="k-triggers">—</div><div class="kpi-l">Intervention triggers</div></div>
+  </div>
+</header>
+
+<!-- ── FILTER BAR ───────────────────────────────────────────── -->
+<div class="filterbar">
+  <label>Country <select id="country-sel"></select></label>
+  <label>Course <select id="course-sel"></select></label>
+  <span class="fb-note" id="fb-note"></span>
+  <span class="admin-only admin-bar">Admin mode: click <b>Hide</b> on any tab, number or chart. <span id="ab-count">0</span> hidden<span id="ab-dirty"></span>
+    <button class="btn sm" id="manage-btn">Manage list…</button></span>
+</div>
+
+<!-- ── TABS ─────────────────────────────────────────────────── -->
+<nav class="story-nav" id="tabs">
+  <span class="nav-grp g-ours">Our learners</span>
+  <div class="story-tab" data-tab="overview">Overview</div>
+  <div class="story-tab" data-tab="reach">Reach</div>
+  <div class="story-tab" data-tab="activation">Activation</div>
+  <div class="story-tab" data-tab="gender">Gender</div>
+  <div class="story-tab" data-tab="courses">Courses</div>
+  <div class="story-tab" data-tab="age">Age</div>
+  <div class="story-tab" data-tab="cohort">Cohorts</div>
+  <div class="story-tab" data-tab="assessment">Assessment</div>
+  <div class="story-tab" data-tab="risk">Dropout Risk</div>
+  <div class="story-tab" data-tab="interventions">Interventions</div>
+  <span class="nav-grp g-world">Learners + the world</span>
+  <div class="story-tab ext" data-tab="labour">Learners &amp; Jobs</div>
+  <div class="story-tab ext" data-tab="connectivity">Connectivity</div>
+  <div class="story-tab ext" data-tab="context">Country Context</div>
+  <div class="story-tab ext" data-tab="priority">Priority Index</div>
+  <div class="story-tab ext" data-tab="ontology">Ontology</div>
+  <span class="nav-grp g-about">About</span>
+  <div class="story-tab" data-tab="about">About</div>
+  <div class="story-tab" data-tab="quality">Data Quality</div>
+  <div class="story-tab" data-tab="sources">Sources</div>
+</nav>
+
+<div id="err" class="err-bar" role="alert"></div>
+
+<main class="page">
+
+<!-- ═════ OVERVIEW ═════ -->
+<section class="story-panel active" id="panel-overview">
+  <div class="section-head"><div class="section-number">00</div><div class="section-text">
+    <h2>Where the programme reaches</h2></div></div>
+  <div class="verdict" id="v-overview"></div>
+  <div class="grid-3">
+    <div class="card span-2" data-card="ov-map"><div class="card-title">World map · registered learners</div><div class="card-sub">Colour scale is logarithmic. Click a country to open it.</div>
+      <div class="map-wrap" id="world-map"></div></div>
+    <div class="card" data-card="ov-top"><div class="card-title">Top countries</div><div class="card-sub">Share of all registered learners</div>
+      <div class="chart-wrap h380"><canvas id="c-ov-top"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="ov-treemap"><div class="card-title">Learner distribution · treemap</div><div class="card-sub">Area = registered learners. Grey = country value we could not place.</div>
+      <div id="ov-treemap" class="d3-box h300"></div></div>
+    <div class="card" data-card="ov-pareto"><div class="card-title">Concentration (Pareto)</div><div class="card-sub">Cumulative share of learners as countries are added, largest first</div>
+      <div class="chart-wrap h300"><canvas id="c-ov-pareto"></canvas></div><div class="insight" id="ov-pareto-i"></div></div>
+  </div>
+</section>
+
+<!-- ═════ REACH ═════ -->
+<section class="story-panel" id="panel-reach">
+  <div class="section-head"><div class="section-number">01</div><div class="section-text">
+    <h2>Reach is not enrolment</h2></div></div>
+  <div class="verdict" id="v-reach"></div>
+  <div class="reasoning"><strong>Ontology:</strong> <code>County —hasLearner→ Learner —enrolledIn→ Enrollment —forCourse→ Course</code>. Reach is the first edge; enrolment needs the second and third.</div>
+  <div class="grid-2">
+    <div class="card" data-card="reach-bar"><div class="card-title" id="reach-bar-t">Registered vs enrolled by county</div><div class="card-sub">Selected course</div>
+      <div class="chart-wrap h380"><canvas id="c-reach"></canvas></div></div>
+    <div class="card" data-card="reach-tree"><div class="card-title">County treemap</div><div class="card-sub">Area = registered · colour = enrolment rate (red low → green high)</div>
+      <div id="reach-tree" class="d3-box h380"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="reach-bubble"><div class="card-title">Size vs conversion</div><div class="card-sub">X = registered (log) · Y = enrolment rate · bubble = enrolled</div>
+      <div class="chart-wrap h300"><canvas id="c-reach-bubble"></canvas></div></div>
+    <div class="card" data-card="reach-list"><div class="card-title">Largest gaps</div><div class="card-sub">Registered learners not on this course</div>
+      <div class="barrier-list" id="reach-list"></div></div>
+  </div>
+</section>
+
+<!-- ═════ ACTIVATION ═════ -->
+<section class="story-panel" id="panel-activation">
+  <div class="section-head"><div class="section-number">02</div><div class="section-text">
+    <h2>The account was never opened</h2></div></div>
+  <div class="verdict" id="v-activation"></div>
+  <div class="grid-2">
+    <div class="card" data-card="act-funnel"><div class="card-title">Learning funnel</div><div class="card-sub">Registered → Logged in → Enrolled → Completed</div>
+      <div class="chart-wrap h300"><canvas id="c-funnel"></canvas></div><div id="funnel-steps" class="fsteps"></div></div>
+    <div class="card" data-card="act-sankey"><div class="card-title">Flow of learners (Sankey)</div><div class="card-sub">Where each learner ends up. Completion is estimated per county from course rates by age.</div>
+      <div id="act-sankey" class="d3-box h340"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="act-never"><div class="card-title">Never logged in by county</div><div class="card-sub">% of registered learners · dashed line = 50% crisis threshold</div>
+      <div class="chart-wrap h380"><canvas id="c-never"></canvas></div></div>
+    <div class="card" data-card="act-stack"><div class="card-title">Where each county loses learners</div><div class="card-sub">100% stacked: never logged in · logged in, not enrolled · enrolled</div>
+      <div class="chart-wrap h380"><canvas id="c-act-stack"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="act-conv"><div class="card-title">Stage conversion by county</div><div class="card-sub">Logged-in → enrolled rate vs registered → logged-in rate</div>
+      <div class="chart-wrap h300"><canvas id="c-act-conv"></canvas></div><div class="insight" id="act-conv-i"></div></div>
+    <div class="card" data-card="act-age"><div class="card-title">Funnel by age group</div><div class="card-sub">Registered · enrolled · never logged in</div>
+      <div class="chart-wrap h300"><canvas id="c-act-age"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ═════ GENDER ═════ -->
+<section class="story-panel" id="panel-gender">
+  <div class="section-head"><div class="section-number">03</div><div class="section-text">
+    <h2>Female participation is a County property</h2></div></div>
+  <div class="verdict" id="v-gender"></div>
+  <div class="grid-2">
+    <div class="card" data-card="gen-pct"><div class="card-title">Female share of registered learners</div><div class="card-sub">Dashed line = 45% parity benchmark</div>
+      <div class="chart-wrap h380"><canvas id="c-gen-pct"></canvas></div></div>
+    <div class="card" data-card="gen-drop"><div class="card-title">Gender drop-through</div><div class="card-sub">X = female % registered · Y = female % enrolled. Below the y = x line, women are lost at enrolment.</div>
+      <div class="chart-wrap h380"><canvas id="c-gen-drop"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="gen-access"><div class="card-title">Never logged in: women vs men</div><div class="card-sub">% of each gender who never logged in</div>
+      <div class="chart-wrap h300"><canvas id="c-gen-access"></canvas></div></div>
+    <div class="card" data-card="gen-chain"><div class="card-title">Female share through the chain</div><div class="card-sub">Registered → logged in → enrolled · largest counties</div>
+      <div class="chart-wrap h300"><canvas id="c-gen-chain"></canvas></div><div class="insight" id="gen-chain-i"></div></div>
+  </div>
+  <div class="card" data-card="gen-table"><div class="card-title">Gender table</div><div class="card-sub">Counts and gaps per county</div>
+    <div class="tbl-wrap"><table class="align-table" id="gen-table"></table></div></div>
+</section>
+
+<!-- ═════ COURSES ═════ -->
+<section class="story-panel" id="panel-courses">
+  <div class="section-head"><div class="section-number">04</div><div class="section-text">
+    <h2>Which courses convert</h2></div></div>
+  <div class="verdict" id="v-courses"></div>
+  <div class="grid-2">
+    <div class="card" data-card="crs-main"><div class="card-title">Enrolled vs completed by course</div><div class="card-sub">Selected course is outlined</div>
+      <div class="chart-wrap h340"><canvas id="c-crs-main"></canvas></div></div>
+    <div class="card" data-card="crs-pct"><div class="card-title">Completion rate</div><div class="card-sub">Completed ÷ enrolled</div>
+      <div class="chart-wrap h340"><canvas id="c-crs-pct"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="crs-bubble"><div class="card-title">Reach vs success</div><div class="card-sub">X = enrolled · Y = completion % · bubble = completed</div>
+      <div class="chart-wrap h300"><canvas id="c-crs-bubble"></canvas></div><div class="insight" id="crs-bubble-i"></div></div>
+    <div class="card" data-card="crs-age"><div class="card-title">Completion by age · every course</div><div class="card-sub">Cell = completed ÷ enrolled</div>
+      <div class="tbl-wrap"><table class="heat" id="crs-age"></table></div></div>
+  </div>
+  <div class="card" data-card="crs-matrix"><div class="card-title">County × Course matrix</div><div class="card-sub" id="crs-matrix-sub">Enrolment rate (enrolled ÷ registered) per county for the largest courses</div>
+    <div class="tbl-wrap"><table class="heat" id="crs-matrix"></table></div></div>
+</section>
+
+<!-- ═════ AGE ═════ -->
+<section class="story-panel" id="panel-age">
+  <div class="section-head"><div class="section-number">05</div><div class="section-text">
+    <h2>Which age groups actually convert</h2></div></div>
+  <div class="verdict" id="v-age"></div>
+  <div class="grid-2">
+    <div class="card" data-card="age-radar"><div class="card-title">Completion by age · top courses</div><div class="card-sub">Radar of completion % per age group</div>
+      <div class="chart-wrap h380"><canvas id="c-age-radar"></canvas></div></div>
+    <div class="card" data-card="age-rates"><div class="card-title">Rates by age · selected course</div><div class="card-sub">Logged in % · enrolment % · completion %</div>
+      <div class="chart-wrap h380"><canvas id="c-age-rates"></canvas></div></div>
+  </div>
+  <div class="card" data-card="age-heat"><div class="card-title">County × age group</div><div class="card-sub">Enrolment rate per cell · n = registered</div>
+    <div class="tbl-wrap"><table class="heat" id="age-heat"></table></div></div>
+</section>
+
+<!-- ═════ COHORT ═════ -->
+<section class="story-panel" id="panel-cohort">
+  <div class="section-head"><div class="section-number">06</div><div class="section-text">
+    <h2>Cohorts over time</h2></div></div>
+  <div class="verdict" id="v-cohort"></div>
+  <div class="co-bar">
+    <label>From <input type="month" id="co-from"></label><label>To <input type="month" id="co-to"></label>
+    <span class="co-quick"><button class="btn sm" data-months="3">3 m</button><button class="btn sm" data-months="6">6 m</button><button class="btn sm" data-months="12">12 m</button><button class="btn sm" data-months="24">24 m</button></span>
+    <span class="fb-note" id="co-note"></span>
+  </div>
+  <div class="msg" id="co-msg"></div>
+  <div class="mini-kpis" id="co-kpis"></div>
+  <div class="grid-2">
+    <div class="card" data-card="co-main"><div class="card-title">Registered · enrolled · completed by month</div><div class="card-sub">Bars = registered, lines = enrolled and completed of that cohort</div>
+      <div class="chart-wrap h300"><canvas id="c-co-main"></canvas></div></div>
+    <div class="card" data-card="co-rate"><div class="card-title">Cohort conversion</div><div class="card-sub">Enrolled % and completed % of each month's registrations</div>
+      <div class="chart-wrap h300"><canvas id="c-co-rate"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="co-gender"><div class="card-title">Female share per cohort</div><div class="card-sub">At registration, enrolment and completion</div>
+      <div class="chart-wrap h300"><canvas id="c-co-gender"></canvas></div></div>
+    <div class="card" data-card="co-age"><div class="card-title">Registrations by age group</div><div class="card-sub">Stacked per month</div>
+      <div class="chart-wrap h300"><canvas id="c-co-age"></canvas></div></div>
+  </div>
+  <div class="card" data-card="co-heat"><div class="card-title">County × month registrations</div><div class="card-sub">Darker = more registrations · top counties</div>
+    <div class="tbl-wrap"><table class="heat" id="co-heat"></table></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="co-forecast"><div class="card-title">Registration forecast</div><div class="card-sub">Least-squares trend on complete months · dashed = next 3 months · shaded = 80% band</div>
+      <div class="chart-wrap h300"><canvas id="c-co-fc"></canvas></div><div class="insight" id="co-fc-i"></div></div>
+    <div class="card" data-card="co-motion"><div class="card-title">County cohorts in motion</div><div class="card-sub">Press play: each bubble is a county, moving month by month · X = cumulative registrations · Y = enrolled % · size = enrolled</div>
+      <div id="co-motion" class="d3-box h340 motion"></div></div>
+  </div>
+</section>
+
+<!-- ═════ ASSESSMENT ═════ -->
+<section class="story-panel" id="panel-assessment">
+  <div class="section-head"><div class="section-number">07</div><div class="section-text">
+    <h2>What learners got right</h2></div></div>
+  <div class="verdict" id="v-assessment"></div>
+  <div class="msg" id="as-msg"></div>
+  <div class="mini-kpis" id="as-kpis"></div>
+  <div class="grid-2">
+    <div class="card" data-card="as-type"><div class="card-title">Score by question format</div><div class="card-sub">Average score and correct rate</div>
+      <div class="chart-wrap h300"><canvas id="c-as-type"></canvas></div><div class="insight" id="as-type-i"></div></div>
+    <div class="card" data-card="as-time"><div class="card-title">Difficulty map</div><div class="card-sub">X = average time (s) · Y = correct % · bubble = responses</div>
+      <div class="chart-wrap h300"><canvas id="c-as-time"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="as-county"><div class="card-title">Average score by county</div><div class="card-sub">Counties with attempts</div>
+      <div class="chart-wrap h300"><canvas id="c-as-county"></canvas></div></div>
+    <div class="card" data-card="as-heat"><div class="card-title">County × question format</div><div class="card-sub">Average score per cell</div>
+      <div class="tbl-wrap"><table class="heat" id="as-heat"></table></div></div>
+  </div>
+</section>
+
+<!-- ═════ RISK ═════ -->
+<section class="story-panel" id="panel-risk">
+  <div class="section-head"><div class="section-number">08</div><div class="section-text">
+    <h2>Where learning is most likely to be lost, and why</h2></div></div>
+  <div class="verdict" id="v-risk"></div>
+  <div class="grid-2">
+    <div class="card" data-card="risk-stack"><div class="card-title">Risk score by county, by signal</div><div class="card-sub">Stacked contribution of each signal</div>
+      <div class="chart-wrap h380"><canvas id="c-risk-stack"></canvas></div></div>
+    <div class="card" data-card="risk-scatter"><div class="card-title">Risk vs access</div><div class="card-sub">X = never logged in % · Y = risk score · colour = band</div>
+      <div class="chart-wrap h380"><canvas id="c-risk-scatter"></canvas></div></div>
+  </div>
+  <div class="grid-3">
+    <div class="card" data-card="risk-band"><div class="card-title">Counties by band</div><div class="card-sub">High ≥ 45 · Medium 25–45 · Low &lt; 25</div>
+      <div class="chart-wrap h240"><canvas id="c-risk-band"></canvas></div></div>
+    <div class="card" data-card="risk-driver"><div class="card-title">Main driver</div><div class="card-sub">Learners at risk, by each county's top signal</div>
+      <div class="chart-wrap h240"><canvas id="c-risk-driver"></canvas></div></div>
+    <div class="card" data-card="risk-age"><div class="card-title">Risk by age group</div><div class="card-sub">Score per age group</div>
+      <div class="chart-wrap h240"><canvas id="c-risk-age"></canvas></div></div>
+  </div>
+  <div class="card" data-card="risk-table"><div class="card-title">Risk register</div><div class="card-sub">Sorted by score · click a column header to sort</div>
+    <div class="tbl-wrap"><table class="align-table sortable" id="risk-table"></table></div></div>
+</section>
+
+<!-- ═════ INTERVENTIONS ═════ -->
+<section class="story-panel" id="panel-interventions">
+  <div class="section-head"><div class="section-number">09</div><div class="section-text">
+    <h2>What to do, and where</h2></div></div>
+  <div class="verdict" id="v-interventions"></div>
+  <div class="grid-3">
+    <div class="card" data-card="iv-type"><div class="card-title">Triggers fired</div><div class="card-sub">Counties per rule</div>
+      <div class="chart-wrap h240"><canvas id="c-iv-type"></canvas></div></div>
+    <div class="card" data-card="iv-sev"><div class="card-title">Severity by county</div><div class="card-sub">critical = 3 · high = 2 · medium = 1</div>
+      <div class="chart-wrap h240"><canvas id="c-iv-sev"></canvas></div></div>
+    <div class="card" data-card="iv-action"><div class="card-title">Actions needed</div><div class="card-sub">Learners in counties that need each action</div>
+      <div class="chart-wrap h240"><canvas id="c-iv-action"></canvas></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="iv-feed"><div class="card-title">Intervention feed</div><div class="card-sub">Most severe first</div>
+      <div id="iv-feed" class="feed"></div></div>
+    <div class="card" data-card="iv-rules"><div class="card-title">Rules</div><div class="card-sub">Thresholds the feed is built from</div>
+      <div class="tbl-wrap"><table class="align-table" id="iv-rules"></table></div>
+      <div class="card-title" style="margin-top:18px">Trigger × county matrix</div>
+      <div class="tbl-wrap"><table class="heat" id="iv-matrix"></table></div></div>
+  </div>
+</section>
+
+<!-- ═════ ONTOLOGY ═════ -->
+<section class="story-panel" id="panel-ontology">
+  <div class="section-head"><div class="section-number">10</div><div class="section-text">
+    <h2>The Truth Map Learning Ontology</h2></div></div>
+  <div class="verdict" id="v-ontology"></div>
+  <div class="onto-stats" id="onto-stats"></div>
+  <div class="card" data-card="onto-schema"><div class="card-title">Schema (TBox)</div><div class="card-sub">Classes and object properties. Hover a class for its definition. Dashed = subclass of.</div>
+    <div id="onto-schema" class="d3-box h560"></div></div>
+  <div class="grid-3">
+    <div class="card span-2" data-card="onto-graph"><div class="card-title">Live knowledge graph (ABox)</div>
+      <div class="card-sub">Individuals from the current country and course. Drag to move, scroll to zoom, click for its triples. Dashed edges are inferred.</div>
+      <div class="kg-filters" id="kg-filters"></div>
+      <div id="onto-graph" class="d3-box h560"></div></div>
+    <div class="card" data-card="onto-inspect"><div class="card-title">Inspector</div><div class="card-sub">Click any node in the graph</div>
+      <div id="onto-inspect" class="inspect">Nothing selected yet.</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="onto-sankey"><div class="card-title">Reasoning flow</div><div class="card-sub">Risk band → main driver → recommended action · width = learners at risk</div>
+      <div id="onto-sankey" class="d3-box h380"></div></div>
+    <div class="card" data-card="onto-defined"><div class="card-title">Defined classes</div><div class="card-sub">Description-logic definitions and the counties the reasoner places in each</div>
+      <div class="tbl-wrap"><table class="align-table" id="onto-defined"></table></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="onto-corr"><div class="card-title">Correlation matrix</div><div class="card-sub">Pearson r between county properties (n = counties with ≥ 10 learners)</div>
+      <div id="onto-corr" class="d3-box h380"></div></div>
+    <div class="card" data-card="onto-chain"><div class="card-title">Relationship chain health</div><div class="card-sub">Share of learners who make each edge of the chain</div>
+      <div class="chart-wrap h380"><canvas id="c-onto-chain"></canvas></div><div class="insight" id="onto-chain-i"></div></div>
+  </div>
+  <div class="card" data-card="onto-inferred"><div class="card-title">Inferred facts</div>
+    <div class="card-sub"><span id="onto-inf-count"></span> Filter: <input id="onto-inf-q" class="inp" placeholder="county, rule or class…">
+      <span class="exp-btns"><button class="btn sm" id="exp-ttl">⬇ Turtle (.ttl)</button><button class="btn sm" id="exp-jsonld">⬇ JSON-LD</button><button class="btn sm" id="exp-csv">⬇ County CSV</button></span></div>
+    <div class="tbl-wrap tall"><table class="align-table" id="onto-inferred"></table></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="onto-props"><div class="card-title">Object properties</div><div class="card-sub">Domain → range, characteristics and data source</div>
+      <div class="tbl-wrap"><table class="align-table" id="onto-props"></table></div></div>
+    <div class="card" data-card="onto-lineage"><div class="card-title">Data lineage</div><div class="card-sub">Datatype property ← API endpoint / formula</div>
+      <div class="tbl-wrap"><table class="align-table" id="onto-lineage"></table></div></div>
+  </div>
+</section>
+
+<!-- ═════ COUNTRY CONTEXT ═════ -->
+<section class="story-panel" id="panel-context">
+  <div class="section-head"><div class="section-number">12</div><div class="section-text">
+    <h2>What surrounds the learners: the country context</h2></div></div>
+  <div class="verdict" id="v-context"></div>
+  <div class="grid-2">
+    <div class="card" data-card="cx-card"><div class="card-title" id="cx-card-t">Country card</div><div class="card-sub">Latest value and trend since 2000 for each indicator</div>
+      <div class="sparks" id="cx-card"></div></div>
+    <div class="card" data-card="cx-radar"><div class="card-title">Digital &amp; youth readiness</div><div class="card-sub">Scaled 0–100 against programme countries (100 = best). Unemployment and NEET are reversed.</div>
+      <div class="chart-wrap h340"><canvas id="c-cx-radar"></canvas></div></div>
+  </div>
+  <div class="card" data-card="cx-conn"><div class="card-title">Does connectivity explain activation?</div><div class="card-sub">X = national internet use · Y = Truth Map learners who logged in · size = learners · dashed = learner-weighted fit</div>
+    <div class="chart-wrap h380"><canvas id="c-cx-conn"></canvas></div><div class="insight" id="cx-conn-i"></div></div>
+  <div class="card" data-card="cx-motion"><div class="card-title">Wealth and connectivity over time (Gapminder style)</div><div class="card-sub">Press play to animate 2000 → today · X = GDP per person (log) · Y = internet users % · size = population · click a bubble for its trail</div>
+    <div id="cx-motion" class="d3-box h480 motion"></div></div>
+  <div class="card" data-card="cx-table"><div class="card-title">Programme countries side by side</div><div class="card-sub">Green = better than the programme range, red = worse · hover a cell for the data year</div>
+    <div class="tbl-wrap"><table class="align-table heatcols" id="cx-table"></table></div></div>
+</section>
+
+<!-- ═════ LEARNERS & JOBS (KLMIS) ═════ -->
+<section class="story-panel" id="panel-labour">
+  <div class="section-head"><div class="section-text">
+    <h2>Are we training where the jobs are?</h2></div></div>
+  <div class="verdict" id="v-labour"></div>
+  <div class="msg" id="lm-msg"></div>
+  <div class="card" data-card="lm-chain"><div class="card-title">How our data connects to the job market</div><div class="card-sub">Green = Truth Map · brown = KLMIS job vacancies · lines = how they join</div>
+    <div id="lm-chain" class="d3-box h240"></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="lm-butterfly"><div class="card-title">Our learners vs Kenya's jobs</div><div class="card-sub">Share of our learners (left) and of advertised jobs (right) in each county</div>
+      <div class="chart-wrap h480"><canvas id="c-lm-butterfly"></canvas></div></div>
+    <div class="card" data-card="lm-map"><div class="card-title">Map</div><div class="card-sub"><select id="lm-metric" class="sel sm"></select></div>
+      <div id="lm-map" class="d3-box h480"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="lm-skills"><div class="card-title">Skills employers ask for</div><div class="card-sub"><select id="lm-skill-county" class="sel sm"></select><span class="key-dot g"></span>digital, what our course builds</div>
+      <div class="chart-wrap h420"><canvas id="c-lm-skills"></canvas></div><div class="insight" id="lm-skills-i"></div></div>
+    <div class="card" data-card="lm-quad"><div class="card-title">Learners vs jobs, by county</div><div class="card-sub">Bubble size = enrolled · lines = medians</div>
+      <div class="chart-wrap h420"><canvas id="c-lm-quad"></canvas></div><div class="insight" id="lm-quad-i"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="lm-sector"><div class="card-title">Who is hiring</div><div class="card-sub">Vacancies by sector, Kenya</div>
+      <div class="chart-wrap h380"><canvas id="c-lm-sector"></canvas></div></div>
+    <div class="card" data-card="lm-table"><div class="card-title">County by county</div><div class="card-sub">* smoothed toward the national rate</div>
+      <div class="tbl-wrap"><table class="align-table" id="lm-table"></table></div></div>
+  </div>
+</section>
+
+<!-- ═════ CONNECTIVITY & HAZARDS ═════ -->
+<section class="story-panel" id="panel-connectivity">
+  <div class="section-head"><div class="section-number">14</div><div class="section-text">
+    <h2>Could learners get online at all?</h2></div></div>
+  <div class="verdict" id="v-connectivity"></div>
+  <div class="msg" id="cn-msg"></div>
+  <div class="mini-kpis" id="cn-kpis"></div>
+  <div class="grid-2">
+    <div class="card" data-card="cn-prov"><div class="card-title">Outages vs never logged in, by region</div><div class="card-sub">Bars = IODA outage events · line = Truth Map never-logged-in % (Kenya: former provinces)</div>
+      <div class="chart-wrap h380"><canvas id="c-cn-prov"></canvas></div><div class="insight" id="cn-prov-i"></div></div>
+    <div class="card" data-card="cn-map"><div class="card-title">Outages and disasters on the map</div><div class="card-sub">Hover a county or a dot</div>
+      <div id="cn-map" class="d3-box h420"></div></div>
+  </div>
+  <div class="card" data-card="cn-timeline"><div class="card-title">Outage events by month</div><div class="card-sub">IODA regional outage events, stacked by region</div>
+    <div class="chart-wrap h300"><canvas id="c-cn-timeline"></canvas></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="cn-gdacs"><div class="card-title">Disaster timeline</div><div class="card-sub">GDACS events: floods, droughts, cyclones, earthquakes · colour = alert level</div>
+      <div class="chart-wrap h300"><canvas id="c-cn-gdacs"></canvas></div></div>
+    <div class="card" data-card="cn-gdacs-list"><div class="card-title">Disaster alerts</div><div class="card-sub">Most recent first</div>
+      <div class="feed" id="cn-gdacs-list" style="max-height:300px"></div></div>
+  </div>
+</section>
+
+<!-- ═════ PRIORITY INDEX ═════ -->
+<section class="story-panel" id="panel-priority">
+  <div class="section-head"><div class="section-number">15</div><div class="section-text">
+    <h2>Where to act first: the Priority Index</h2></div></div>
+  <div class="verdict" id="v-priority"></div>
+  <div class="card" data-card="pi-weights"><div class="card-title">Weights</div><div class="card-sub" id="pi-avail"></div>
+    <div class="weights" id="pi-weights"></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="pi-rank"><div class="card-title">Ranking</div><div class="card-sub">Stacked contribution of each signal · ◆ = convergence</div>
+      <div class="chart-wrap h560"><canvas id="c-pi-rank"></canvas></div></div>
+    <div class="card" data-card="pi-map"><div class="card-title">Priority map</div><div class="card-sub">Kenya counties</div>
+      <div id="pi-map" class="d3-box h560"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="pi-matrix"><div class="card-title">Priority vs scale</div><div class="card-sub">X = index · Y = learners at risk · purple = convergence</div>
+      <div class="chart-wrap h340"><canvas id="c-pi-matrix"></canvas></div></div>
+    <div class="card" data-card="pi-conv"><div class="card-title">Convergence watchlist</div><div class="card-sub">Counties with 3 or more adverse signals</div>
+      <div class="tbl-wrap"><table class="align-table" id="pi-conv"></table></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-card="pi-sim"><div class="card-title">What-if simulator</div><div class="card-sub">
+      <select id="sim-county" class="sel sm"></select>
+      <label class="simr">Onboard never-logged-in <input type="range" id="sim-a" min="0" max="100" step="5" value="30"><b id="sim-a-v"></b></label>
+      <label class="simr">Assign logged-in, not enrolled <input type="range" id="sim-b" min="0" max="100" step="5" value="30"><b id="sim-b-v"></b></label>
+      <label class="simr">Completion lift <input type="range" id="sim-c" min="0" max="30" step="1" value="5"><b id="sim-c-v"></b></label></div>
+      <div class="chart-wrap h300"><canvas id="c-sim"></canvas></div><div class="insight" id="sim-i"></div></div>
+    <div class="card" data-card="pi-yield"><div class="card-title">Where onboarding pays off most</div><div class="card-sub">Extra completions if every never-logged-in learner were onboarded at the county's own conversion rates</div>
+      <div class="chart-wrap h380"><canvas id="c-sim-yield"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ═════ ABOUT ═════ -->
+<section class="story-panel" id="panel-about">
+  <div class="section-head"><div class="section-text">
+    <h2>About Truth Map Analytics</h2></div></div>
+  <div class="about-lead">Who our learners are, where they are, and how that connects to <b>jobs</b>, <b>internet access</b> and the <b>country around them</b>.</div>
+  <div class="card" data-card="about-map"><div class="card-title">Where the programme is</div><div class="card-sub">Circle size = registered learners · click a circle to zoom · map © OpenStreetMap contributors</div>
+    <div id="about-map" class="osm-map"></div></div>
+  <div class="grid-3">
+    <div class="card about-card" data-card="about-what"><div class="card-title">Read it in this order</div>
+      <ol class="steps"><li><b>Our learners</b><span>registered → logged in → enrolled → completed</span></li><li><b>Learners + the world</b><span>jobs, connectivity, country context</span></li><li><b>Priority Index</b><span>where to act first</span></li></ol></div>
+    <div class="card about-card" data-card="about-key"><div class="card-title">Colour key</div>
+      <ul class="keys"><li><span class="key-dot g"></span>Truth Map data (ours)</li><li><span class="key-dot b"></span>Outside open data</li><li><span class="key-dot r"></span>Needs attention</li><li><span class="key-dot p"></span>◆ Several problems at once</li></ul></div>
+    <div class="card about-card" data-card="about-src"><div class="card-title">Data from</div>
+      <ul class="keys src-list" id="about-src"></ul></div>
+  </div>
+</section>
+
+<!-- ═════ DATA QUALITY ═════ -->
+<section class="story-panel" id="panel-quality">
+  <div class="section-head"><div class="section-number">11</div><div class="section-text">
+    <h2>How clean is the source data?</h2></div></div>
+  <div class="verdict" id="v-quality"></div>
+  <div class="grid-2">
+    <div class="card" data-card="dq-score"><div class="card-title">Placement quality</div><div class="card-sub">Share of learners with a recognised country and county</div>
+      <div class="chart-wrap h240"><canvas id="c-dq-score"></canvas></div><div class="insight" id="dq-score-i"></div></div>
+    <div class="card" data-card="dq-unmapped"><div class="card-title">Country values not placed</div><div class="card-sub">Raw values from /countries that match no country</div>
+      <div class="tbl-wrap"><table class="align-table" id="dq-unmapped"></table></div></div>
+  </div>
+  <div class="card" data-card="dq-cleanup"><div class="card-title">County cleanup</div><div class="card-sub">Clean county ← raw values typed by learners (registered)</div>
+    <div class="tbl-wrap tall"><table class="align-table" id="dq-cleanup"></table></div></div>
+</section>
+
+<!-- ═════ SOURCES ═════ -->
+<section class="story-panel" id="panel-sources">
+  <div class="section-head"><div class="section-number">16</div><div class="section-text">
+    <h2>Where every number comes from</h2></div></div>
+  <div class="verdict" id="v-sources"></div>
+  <div class="card" data-card="src-table"><div class="card-title">Sources and attribution</div><div class="card-sub">Status: ok · stale (cached copy) · error · idle (not needed for this view)</div>
+    <div class="tbl-wrap"><table class="align-table" id="src-table"></table></div></div>
+  <div class="card" data-card="src-endpoints"><div class="card-title">Endpoints called this session</div><div class="card-sub">For audit</div>
+    <div class="endpoints" id="src-endpoints"></div></div>
+</section>
+
+<footer class="foot">Truth Map Analytics · data: <span id="foot-src">—</span> · last API answer: <span id="foot-ts">—</span></footer>
+</main>
+
+<!-- ── dialogs ── -->
+<div class="dlg" id="pin-dlg"><form class="dlg-box" id="pin-form"><h3>Admin code</h3><p class="dlg-sub">Admin mode lets you hide or show tabs, numbers and charts.</p>
+  <input type="password" id="pin-in" class="inp" autocomplete="off" placeholder="Admin code"><div class="dlg-err" id="pin-err"></div>
+  <div class="dlg-act"><button type="button" class="btn" id="pin-cancel">Cancel</button><button class="btn pri">Unlock</button></div></form></div>
+<div class="dlg" id="signin-dlg"><form class="dlg-box" id="signin-form"><h3>Sign in</h3><p class="dlg-sub">Use the sign-in created for you in the OIAI Dashboard. You will see only your organisations.</p>
+  <input id="si-user" class="inp" autocomplete="username" placeholder="Username"><input type="password" id="si-pass" class="inp" autocomplete="current-password" placeholder="Password">
+  <div class="dlg-err" id="si-err"></div>
+  <div class="dlg-act"><button type="button" class="btn" id="si-cancel">Cancel</button><button class="btn pri" id="si-ok">Sign in</button></div></form></div>
+<div class="dlg" id="hide-dlg"><div class="dlg-box wide" id="hide-box"></div></div>
+<div id="tt" class="tt"></div>
+<div id="busy" class="busy"><div class="spin"></div><div id="busy-msg">Loading…</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/normalize.js"></script>
+<script src="js/model.js"></script>
+<script src="js/ontology.js"></script>
+<script src="data/kenya-counties.js"></script>
+<script src="js/external.js"></script>
+<script src="js/adv-data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/adv-views.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/verdicts.js"></script>
+<script src="js/about.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

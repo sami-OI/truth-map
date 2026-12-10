@@ -10,6 +10,8 @@
     "dashboard:config": "node scripts/generate-dashboard-config.js",
     "dashboard:package": "npm run dashboard:config && node scripts/package-dashboard.js",
     "dashboard:cdn": "npm run dashboard:config && node scripts/build-cdn.js",
+    "analytics:cdn": "npm run dashboard:config && node scripts/build-analytics-cdn.js",
+    "analytics:serve": "npm run dashboard:config && echo '→ http://localhost:8765/analytics-dashboard/' && python3 -m http.server 8765 --bind 127.0.0.1",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
     "start:dev": "nest start --watch",

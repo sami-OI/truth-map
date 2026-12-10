@@ -22,6 +22,8 @@ const config = {
   defaultCourse: env('DASHBOARD_DEFAULT_COURSE', 'OIAI AI Literacy Skills'),
   // Items hidden for everyone (set from the dashboard's Admin mode → "Save for everyone")
   hidden: env('DASHBOARD_HIDDEN').split(',').map(s => s.trim()).filter(Boolean),
+  // Same, for analytics-dashboard/ (its Admin mode → "Save for everyone")
+  analyticsHidden: env('DASHBOARD_ANALYTICS_HIDDEN').split(',').map(s => s.trim()).filter(Boolean),
   // PIN for Admin mode. Deters casual users only: it is readable in the generated file.
   adminPin: env('DASHBOARD_ADMIN_PIN'),
 };

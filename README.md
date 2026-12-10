@@ -9,6 +9,7 @@ It opens on a world map. Click a country to see its Truth Map: bubble map, geo m
 | Path | What it is |
 | --- | --- |
 | `truth-map-world.html` | The dashboard: one self-contained page |
+| `analytics-dashboard/` | Live analytics dashboard: same API and numbers, plus ontology, knowledge graph and deeper charts ([its README](analytics-dashboard/README.md)) |
 | `cdn/truth-map.js` | Build of the dashboard for **jsDelivr + Webflow**. Served from this repo |
 | `scripts/` | Build tools (config, CDN build, hand-off package) |
 | `db-cleaning/` | Script that cleans the country / county fields in the user database ([its README](db-cleaning/README.md)) |
@@ -73,6 +74,7 @@ Use version tags, never `@main`: jsDelivr caches branches for a long time.
 | `DASHBOARD_DEFAULT_COURSE` | Course opened first in every country |
 | `DASHBOARD_ADMIN_PIN` | PIN for the Admin button (hide / show tabs, charts, numbers) |
 | `DASHBOARD_HIDDEN` | Items hidden for everyone (made in Admin → Save for everyone) |
+| `DASHBOARD_ANALYTICS_HIDDEN` | The same, for `analytics-dashboard/` |
 | `DASHBOARD_ASSESSMENT_API_BASE` | Only if assessment scores come from a different server |
 | `DASHBOARD_CDN_REPO`, `DASHBOARD_CDN_VERSION` | Repo and release tag the Webflow embed loads |
 

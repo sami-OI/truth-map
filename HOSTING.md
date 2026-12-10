@@ -104,3 +104,30 @@ Always use version tags (`@v1.0.1`), never `@main`. jsDelivr caches branch versi
 - [ ] Clicking Kenya opens *OIAI AI Literacy Skills*, and the Geo Map shows counties over the street map
 - [ ] No double scrollbars, and the Webflow nav and footer look normal
 - [ ] API key rotated and CORS restricted to the Webflow domains
+
+## Truth Map Analytics (second dashboard)
+
+Same setup, separate page. The analytics dashboard (`analytics-dashboard/`) builds to its own file and embed.
+
+```bash
+npm run analytics:cdn                 # uses DASHBOARD_ANALYTICS_VERSION, else DASHBOARD_CDN_VERSION
+```
+
+| File | Goes to | Secrets? |
+| --- | --- | --- |
+| `cdn/truth-map-analytics.js` | GitHub, served by jsDelivr | No (checked at build) |
+| `handoff/analytics-webflow-embed.html` | Webflow Code Embed | **Yes**, never commit |
+
+1. Check `https://cdn.jsdelivr.net/gh/sami-OI/truth-map@v1.3.0/cdn/truth-map-analytics.js` opens.
+2. In Webflow, make a page (e.g. `/analytics`), add a full-width Section, add a **Code Embed**.
+3. Paste `handoff/analytics-webflow-embed.html`, save, publish to staging, open the published page.
+
+Deep links work: `https://your-site.com/analytics#country=Kenya&tab=labour`.
+
+Releasing: bump `DASHBOARD_ANALYTICS_VERSION`, run `npm run analytics:cdn`, commit, tag, push the tag, re-paste the embed.
+
+Checks:
+
+- [ ] Green **● LIVE** badge, Kenya opens with the takeaway banner on top
+- [ ] **Learners & Jobs** shows the relationship chain and the learners-vs-jobs chart (KLMIS reachable from the Webflow domain)
+- [ ] **About** shows the OpenStreetMap map with programme circles
