@@ -103,11 +103,11 @@
   // ── Dropout risk model (identical weights to the Truth Map) ──
   const RISK_WEIGHTS = { access: 35, assignment: 25, stall: 20, femaleAccess: 10, gender: 10 };
   const RISK_PARTS = {
-    access: { label: 'Never logged in', color: '#6d4cb5', action: 'ONBOARDING_OUTREACH' },
-    assignment: { label: 'Logged in, not enrolled', color: '#2a78d6', action: 'COURSE_ASSIGNMENT_FOLLOWUP' },
-    stall: { label: 'Enrolled, not completing', color: '#1d7ea8', action: 'REENGAGEMENT_CAMPAIGN' },
-    femaleAccess: { label: 'Female access gap', color: '#d14a2e', action: 'WOMENS_OUTREACH_PARTNERSHIP' },
-    gender: { label: 'Low female share', color: '#e89a2a', action: 'WOMENS_OUTREACH_PARTNERSHIP' },
+    access: { label: 'Never logged in', color: '#6D28D9', action: 'ONBOARDING_OUTREACH' },
+    assignment: { label: 'Logged in, not enrolled', color: '#2A5494', action: 'COURSE_ASSIGNMENT_FOLLOWUP' },
+    stall: { label: 'Enrolled, not completing', color: '#5AADAD', action: 'REENGAGEMENT_CAMPAIGN' },
+    femaleAccess: { label: 'Female access gap', color: '#8B5CF6', action: 'WOMENS_OUTREACH_PARTNERSHIP' },
+    gender: { label: 'Low female share', color: '#80C5C5', action: 'WOMENS_OUTREACH_PARTNERSHIP' },
   };
   const riskBand = s => s >= 45 ? 'high' : s >= 25 ? 'medium' : 'low';
   function completionRates() {

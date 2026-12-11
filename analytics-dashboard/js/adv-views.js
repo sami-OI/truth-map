@@ -31,11 +31,11 @@
     const y = d3.scaleLinear().domain([Math.min(0, yExt[0]), yExt[1] * (cfg.y.domain ? 1 : 1.08)]).range([H - m.b, m.t]).nice();
     const rMax = d3.max(all, d => d.r) || 1, r = d3.scaleSqrt().domain([0, rMax]).range([2, cfg.rMax || 26]);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('height', H + 'px');
-    const yearTxt = svg.append('text').attr('x', W / 2).attr('y', H / 2 + 30).attr('text-anchor', 'middle').attr('font-size', Math.min(120, W / 5)).attr('fill', '#eef3ef').attr('font-family', 'Georgia, serif');
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6, cfg.x.log ? '~s' : undefined).tickFormat(cfg.x.fmt || null)).call(g => g.selectAll('text').attr('fill', '#4a5e52'));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.y.fmt || null)).call(g => g.selectAll('text').attr('fill', '#4a5e52'));
-    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#4a5e52').text(cfg.x.label);
-    svg.append('text').attr('transform', `translate(12,${m.t}) rotate(-90)`).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#4a5e52').text(cfg.y.label);
+    const yearTxt = svg.append('text').attr('x', W / 2).attr('y', H / 2 + 30).attr('text-anchor', 'middle').attr('font-size', Math.min(120, W / 5)).attr('fill', '#EEF2F6').attr('font-family', 'Comfortaa, sans-serif');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6, cfg.x.log ? '~s' : undefined).tickFormat(cfg.x.fmt || null)).call(g => g.selectAll('text').attr('fill', '#475569'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(cfg.y.fmt || null)).call(g => g.selectAll('text').attr('fill', '#475569'));
+    svg.append('text').attr('x', W - m.r).attr('y', H - 4).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#475569').text(cfg.x.label);
+    svg.append('text').attr('transform', `translate(12,${m.t}) rotate(-90)`).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#475569').text(cfg.y.label);
     const trailG = svg.append('g'), bubG = svg.append('g');
     const trails = new Set(cfg.trails || []);
     const ctl = document.createElement('div'); ctl.className = 'motion-ctl';
@@ -87,7 +87,7 @@
     const proj = d3.geoMercator().fitSize([W, H - 20], A.KGEO), path = d3.geoPath(proj);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
     svg.append('g').selectAll('path').data(A.KGEO.features).join('path').attr('d', path)
-      .attr('fill', f => { const v = value(f.properties.name); return v == null ? '#eef2ef' : color(v); }).attr('stroke', '#fff').attr('stroke-width', .8)
+      .attr('fill', f => { const v = value(f.properties.name); return v == null ? '#F1F5F9' : color(v); }).attr('stroke', '#fff').attr('stroke-width', .8)
       .on('mousemove', (ev, f) => showTT(ev, tip ? tip(f.properties.name, value(f.properties.name)) : `<b>${esc(f.properties.name)}</b> · ${esc(f.properties.province)}<br>${label}: ${fmtV(value(f.properties.name))}`))
       .on('mouseleave', hideTT);
     svg.append('g').selectAll('circle').data(points.filter(p => p.lon != null)).join('circle')
@@ -96,7 +96,7 @@
       .on('mousemove', (ev, p) => showTT(ev, p.tip)).on('mouseleave', hideTT);
     if (legend) { const lg = document.createElement('div'); lg.className = 'map-legend'; lg.innerHTML = legend; el.appendChild(lg); }
   }
-  const seq = (max, from = '#e8f5ee', to = '#0e6e48') => d3.scaleSequential([0, Math.max(1e-9, max)], d3.interpolateRgb(from, to));
+  const seq = (max, from = '#EAF1FA', to = '#2A5494') => d3.scaleSequential([0, Math.max(1e-9, max)], d3.interpolateRgb(from, to));
 
   // ════════ CONTEXT (World Bank + Gapminder) ════════
   function renderContext() {
@@ -172,7 +172,7 @@
     else mk('c-cx-radar', { type: 'radar', data: { labels: keys.map(k => ({ internet: 'Internet use', mobile: 'Mobile subs.', electricity: 'Electricity', youthUnemp: 'Youth employment', neetF: 'Young women in EET' })[k]), datasets: [
       { label: ST.entry.label, data: keys.map(k => norm(k, val(me, k))), borderColor: C.green, backgroundColor: hexA(C.green, .15), borderWidth: 2 },
       { label: 'Programme median', data: keys.map(k => norm(k, med(k))), borderColor: C.grey, backgroundColor: hexA(C.grey, .08), borderDash: [4, 3] }] },
-      options: { scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: '#e3ebe5' }, pointLabels: { font: { size: 10 } } } } } });
+      options: { scales: { r: { min: 0, max: 100, ticks: { display: false }, grid: { color: '#E2E8F0' }, pointLabels: { font: { size: 10 } } } } } });
   }
 
   // ════════ LABOUR MARKET (KLMIS, Kenya) ════════
@@ -198,7 +198,7 @@
     Object.values(K.byCounty).forEach(v => { if (!byName[v.name]) byName[v.name] = { name: v.name, vacancies: v.vacancies, topSector: v.topSector, c: { registered: 0, neverLoggedInPct: null } }; });
     const [ml, fn, ff] = metrics[LM_METRIC];
     const vals = Object.values(byName).map(fn).filter(v => v != null && isFinite(v));
-    const scale = d3.scaleSequentialQuantile(vals.length ? vals : [0, 1], d3.interpolateRgb('#e8f5ee', ['neverLoggedInPct', 'index', 'outageEvents'].includes(LM_METRIC) ? '#a8321b' : '#0e6e48'));
+    const scale = d3.scaleSequentialQuantile(vals.length ? vals : [0, 1], d3.interpolateRgb('#EAF1FA', ['neverLoggedInPct', 'index', 'outageEvents'].includes(LM_METRIC) ? '#6D28D9' : '#2A5494'));
     kenyaMap('lm-map', { value: nm => { const r = byName[nm]; const v = r ? fn(r) : null; return v == null || !isFinite(v) || (LM_METRIC === 'vacancies' && v <= 0) ? null : v; }, color: scale, fmtV: v => v == null ? '—' : ff(v), label: ml,
       tip: (nm) => { const r = byName[nm]; return `<b>${esc(nm)}</b> · ${esc(A.PROVINCE[nm] || '')}<br>${ml}: <b>${r && fn(r) != null ? ff(fn(r)) : '—'}</b>` + (r ? `<br>${fmt(r.c.registered)} learners · ${fmt(r.vacancies || 0)} vacancies${r.topSector ? '<br>Top sector: ' + esc(short(r.topSector, 40)) : ''}` : ''); },
       legend: `${esc(ml)} · shaded by rank (quantiles), light → dark · grey = no data` });
@@ -219,7 +219,7 @@
     const bar = (cid, d, col, horiz = true) => { if (!d?.labels?.length) return empty(cid, 'No data.');
       mk(cid, { type: 'bar', data: { labels: d.labels.map(l => short(l.replace(/^\d+ — /, ''), 34)), datasets: [{ data: d.values, backgroundColor: hexA(col, .78), borderRadius: 3 }] },
         options: { indexAxis: horiz ? 'y' : 'x', plugins: { legend: { display: false } }, scales: { x: horiz ? cntAxis() : { grid: { display: false } }, y: horiz ? { grid: { display: false }, ticks: { font: { size: 10 } } } : cntAxis() } } }); };
-    bar('c-lm-sector', K.sectors, '#8a6d3b');
+    bar('c-lm-sector', K.sectors, '#5AADAD');
     // skills
     const opts = Object.values(K.byCounty).sort((a, b) => b.vacancies - a.vacancies);
     $('lm-skill-county').innerHTML = `<option value="">All Kenya</option>` + opts.map(v => `<option value="${esc(v.name)}"${v.name === LM_COUNTY ? ' selected' : ''}>${esc(v.name)} · ${fmt(v.vacancies)}</option>`).join('');
@@ -234,7 +234,7 @@
     try { const d = await A.loadSkills(LM_COUNTY);
       if (!d?.labels?.length) return empty('c-lm-skills', 'No skills data for this county.');
       const dig = d.labels.map(l => A.DIGITAL.test(l));
-      mk('c-lm-skills', { type: 'bar', data: { labels: d.labels.map(l => short(l, 34)), datasets: [{ data: d.values, backgroundColor: dig.map(x => x ? hexA(C.green, .85) : hexA('#8a6d3b', .35)), borderRadius: 3 }] },
+      mk('c-lm-skills', { type: 'bar', data: { labels: d.labels.map(l => short(l, 34)), datasets: [{ data: d.values, backgroundColor: dig.map(x => x ? hexA(C.green, .85) : hexA('#5AADAD', .35)), borderRadius: 3 }] },
         options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: cntAxis(), y: { grid: { display: false }, ticks: { font: { size: 10 } } } } } });
       const tot = d.values.reduce((a, b) => a + b, 0), dv = d.values.reduce((a, b, i) => a + (dig[i] ? b : 0), 0);
       $('lm-skills-i').innerHTML = tot ? `<b class="big-i">${Math.round(dv / tot * 100)}%</b> of skill mentions${LM_COUNTY ? ' in ' + esc(LM_COUNTY) : ''} are digital: what our courses build.` : '';
@@ -248,7 +248,7 @@
     const W = Math.max(640, el.clientWidth), H = Math.max(200, el.clientHeight);
     const learners = rows.reduce((s, r) => s + r.c.registered, 0), withL = rows.filter(r => r.c.registered > 0);
     const matched = withL.filter(r => K.byCounty[r.name]).length, digital = (K.skills._all?.labels || []).filter(l => A.DIGITAL.test(l)).length;
-    const G = '#1a9e6a', B = '#8a6d3b';
+    const G = '#396FB9', B = '#5AADAD';
     const nodes = [
       { id: 'l', x: .08, y: .3, c: G, t: fmt(learners), s: 'learners with a county' },
       { id: 'c', x: .3, y: .3, c: G, t: withL.length, s: 'counties' },
@@ -261,18 +261,18 @@
     const N = Object.fromEntries(nodes.map(n => [n.id, n]));
     const links = [['l', 'c', 'live in'], ['c', 'k', `${matched} matched by name`, true], ['k', 'v', 'advertise'], ['v', 'sk', 'need'], ['v', 'se', 'in'], ['co', 'sk', 'teach digital skills', false, true]];
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`);
-    svg.append('defs').append('marker').attr('id', 'ch-arr').attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 8).attr('markerHeight', 8).attr('orient', 'auto').append('path').attr('d', 'M0,0L10,3L0,6z').attr('fill', '#7c8f83');
+    svg.append('defs').append('marker').attr('id', 'ch-arr').attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 8).attr('markerHeight', 8).attr('orient', 'auto').append('path').attr('d', 'M0,0L10,3L0,6z').attr('fill', '#94A3B8');
     const P = n => [n.x * W, n.y * H];
     links.forEach(([a, b, lab, join, dash]) => {
       const [x1, y1] = P(N[a]), [x2, y2] = P(N[b]), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
       const s = [x1 + ux * 62, y1 + uy * 30], e = [x2 - ux * 66, y2 - uy * 32];
-      svg.append('line').attr('x1', s[0]).attr('y1', s[1]).attr('x2', e[0]).attr('y2', e[1]).attr('stroke', join ? C.ink : '#7c8f83').attr('stroke-width', join ? 2.5 : 1.5).attr('stroke-dasharray', dash ? '5 4' : null).attr('marker-end', 'url(#ch-arr)');
-      svg.append('text').attr('x', (s[0] + e[0]) / 2).attr('y', (s[1] + e[1]) / 2 - 7).attr('text-anchor', 'middle').attr('font-size', 11.5).attr('font-weight', join ? 700 : 400).attr('fill', join ? C.ink : '#4a5e52').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 4).text(lab);
+      svg.append('line').attr('x1', s[0]).attr('y1', s[1]).attr('x2', e[0]).attr('y2', e[1]).attr('stroke', join ? C.ink : '#94A3B8').attr('stroke-width', join ? 2.5 : 1.5).attr('stroke-dasharray', dash ? '5 4' : null).attr('marker-end', 'url(#ch-arr)');
+      svg.append('text').attr('x', (s[0] + e[0]) / 2).attr('y', (s[1] + e[1]) / 2 - 7).attr('text-anchor', 'middle').attr('font-size', 11.5).attr('font-weight', join ? 700 : 400).attr('fill', join ? C.ink : '#475569').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 4).text(lab);
     });
     const g = svg.append('g').selectAll('g').data(nodes).join('g').attr('transform', n => `translate(${P(n)})`);
     g.append('rect').attr('x', -60).attr('y', -28).attr('width', 120).attr('height', 56).attr('rx', 12).attr('fill', n => hexA(n.c, .1)).attr('stroke', n => n.c).attr('stroke-width', 1.6);
-    g.append('text').attr('text-anchor', 'middle').attr('y', -2).attr('font-family', 'Georgia, serif').attr('font-size', 20).attr('fill', C.ink).text(n => n.t);
-    g.append('text').attr('text-anchor', 'middle').attr('y', 16).attr('font-size', 11).attr('fill', '#4a5e52').text(n => n.s);
+    g.append('text').attr('text-anchor', 'middle').attr('y', -2).attr('font-family', 'Comfortaa, sans-serif').attr('font-size', 20).attr('fill', C.ink).text(n => n.t);
+    g.append('text').attr('text-anchor', 'middle').attr('y', 16).attr('font-size', 11).attr('fill', '#475569').text(n => n.s);
   }
   // ── butterfly: share of our learners (left) vs share of Kenya's jobs (right) ──
   function drawButterfly() {
@@ -280,7 +280,7 @@
     const top = [...M.list].sort((a, b) => Math.max(b.shareL, b.shareJ) - Math.max(a.shareL, a.shareJ)).slice(0, 16);
     mk('c-lm-butterfly', { type: 'bar', data: { labels: top.map(x => x.name), datasets: [
       { label: 'Our learners', data: top.map(x => -x.shareL), backgroundColor: hexA(C.green, .85), borderRadius: 3 },
-      { label: 'Kenya\'s jobs', data: top.map(x => x.shareJ), backgroundColor: hexA('#8a6d3b', .75), borderRadius: 3 }] },
+      { label: 'Kenya\'s jobs', data: top.map(x => x.shareJ), backgroundColor: hexA('#5AADAD', .75), borderRadius: 3 }] },
       options: { indexAxis: 'y', plugins: { tooltip: { callbacks: { label: c => `${c.dataset.label}: ${Math.abs(c.raw).toFixed(1)}% (${fmt(c.datasetIndex ? top[c.dataIndex].jobs : top[c.dataIndex].learners)})` } } },
         scales: { x: { stacked: true, grid, ticks: { callback: v => Math.abs(v) + '%' } }, y: { stacked: true, grid: { display: false } } } } });
   }
@@ -325,7 +325,7 @@
       const pv = Object.fromEntries(A.provinceRollup().map(p => [p.name, p.events]));
       const pts = (G || []).filter(e => e.coords).map(e => ({ lon: e.coords[0], lat: e.coords[1], r: 7, color: /red/i.test(e.alert) ? C.red : /orange/i.test(e.alert) ? C.amber : C.green,
         tip: `<b>${esc(e.type)}</b> · ${esc(e.alert)} alert<br>${esc(short(e.name, 80))}<br>${e.from.toLocaleDateString()} → ${e.to.toLocaleDateString()}<br>${esc(e.severity)}` }));
-      kenyaMap('cn-map', { value: nm => pv[A.PROVINCE[nm]] ?? null, color: seq(d3.max(Object.values(pv)) || 1, '#fdf0ec', '#a8321b'), fmtV: fmt, label: 'Outage events in province (365 d)', points: pts,
+      kenyaMap('cn-map', { value: nm => pv[A.PROVINCE[nm]] ?? null, color: seq(d3.max(Object.values(pv)) || 1, '#EDE9FE', '#6D28D9'), fmtV: fmt, label: 'Outage events in province (365 d)', points: pts,
         legend: 'Shade = IODA outage events in the county\'s former province · dots = GDACS events (orange/red = alert)' });
     } else boxMsg('cn-map', 'County map is available for Kenya.');
     // GDACS gantt + list
@@ -375,7 +375,7 @@
         : '<tr><td colspan="4" class="fb-note">No county has three or more adverse signals with the current weights.</td></tr>') + '</tbody>';
     if (A.isKenya()) {
       const by = Object.fromEntries(rows.map(r => [r.name, r]));
-      kenyaMap('pi-map', { value: nm => by[nm]?.index ?? null, color: seq(100, '#f3eefc', '#4b2a8f'), fmtV: v => v ?? '—', label: 'Priority Index',
+      kenyaMap('pi-map', { value: nm => by[nm]?.index ?? null, color: seq(100, '#EDE9FE', '#4C1D95'), fmtV: v => v ?? '—', label: 'Priority Index',
         tip: nm => { const r = by[nm]; return `<b>${esc(nm)}</b><br>${r ? `Index <b>${r.index}</b> · ${fmt(r.c.registered)} learners${r.convergence ? '<br>◆ convergence' : ''}` : 'No learners'}`; },
         points: rows.filter(r => r.convergence).map(r => { const f = A.KGEO.features.find(x => x.properties.name === r.name); const c = f && d3.geoCentroid(f); return c ? { lon: c[0], lat: c[1], r: 5, color: C.ink, tip: `<b>◆ ${esc(r.name)}</b>: ${r.adverse.length} adverse signals` } : null; }).filter(Boolean),
         legend: 'Darker = higher priority · ◆ dots = convergence (3+ adverse signals)' });

@@ -5,7 +5,7 @@
 (function () {
   const ST = TM.ST;
   let MAP = null, LAYER = null;
-  const GREEN = '#1a9e6a';
+  const GREEN = '#396FB9';
 
   async function renderAbout() {
     const S = TM.EXT.SOURCES;
@@ -20,8 +20,20 @@
       MAP = L.map(el, { zoomSnap: .25, minZoom: 2, scrollWheelZoom: false, attributionControl: true });
       MAP.attributionControl.setPrefix(false);
       // OpenStreetMap standard tiles (light use, attribution required). Override with CFG.aboutTiles = {url, attribution}.
-      const T = TM.CFG.aboutTiles || { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' };
-      L.tileLayer(T.url, { maxZoom: 18, attribution: T.attribution }).addTo(MAP);
+      // tile.openstreetmap.org refuses embedded apps (blank referrer → "Access blocked"), so OpenStreetMap
+      // data is drawn by OSM France first, falling back to Esri's street map (also OSM-based) if that fails.
+      const OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+      const chain = [TM.CFG.aboutTiles,
+        { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', subdomains: 'abc', attribution: OSM + ' · tiles © OSM France' },
+        { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: OSM + ' · Tiles © Esri, HERE, Garmin' }].filter(Boolean);
+      let i = 0, errs = 0, layer;
+      const use = () => {
+        if (layer) layer.remove();
+        const T = chain[i]; errs = 0;
+        layer = L.tileLayer(T.url, { maxZoom: 18, subdomains: T.subdomains || 'abc', attribution: T.attribution })
+          .on('tileerror', () => { if (++errs >= 3 && i < chain.length - 1) { i++; use(); } }).addTo(MAP);
+      };
+      use();
     }
     MAP.invalidateSize();
     if (LAYER) LAYER.remove();
@@ -46,7 +58,7 @@
       TM.ADV.KGEO.features.forEach(f => {
         const c = by.get(f.properties.name); if (!c || !c.registered) return;
         const [lon, lat] = d3.geoCentroid(f);
-        L.circleMarker([lat, lon], { radius: 3 + Math.sqrt(c.registered / cmax) * 16, color: '#0e6e48', weight: 1, fillColor: GREEN, fillOpacity: .6 })
+        L.circleMarker([lat, lon], { radius: 3 + Math.sqrt(c.registered / cmax) * 16, color: '#2A5494', weight: 1, fillColor: GREEN, fillOpacity: .6 })
           .bindTooltip(`<b>${c.name}</b><br>${c.registered.toLocaleString()} learners`).addTo(LAYER);
       });
     }

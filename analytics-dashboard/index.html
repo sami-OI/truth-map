@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Truth Map Analytics · AI Teacher Programme</title>
 <link rel="icon" href="../assets/truth-map-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -56,27 +57,31 @@
 
 <!-- ── TABS ─────────────────────────────────────────────────── -->
 <nav class="story-nav" id="tabs">
-  <span class="nav-grp g-ours">Our learners</span>
-  <div class="story-tab" data-tab="overview">Overview</div>
-  <div class="story-tab" data-tab="reach">Reach</div>
-  <div class="story-tab" data-tab="activation">Activation</div>
-  <div class="story-tab" data-tab="gender">Gender</div>
-  <div class="story-tab" data-tab="courses">Courses</div>
-  <div class="story-tab" data-tab="age">Age</div>
-  <div class="story-tab" data-tab="cohort">Cohorts</div>
-  <div class="story-tab" data-tab="assessment">Assessment</div>
-  <div class="story-tab" data-tab="risk">Dropout Risk</div>
-  <div class="story-tab" data-tab="interventions">Interventions</div>
-  <span class="nav-grp g-world">Learners + the world</span>
-  <div class="story-tab ext" data-tab="labour">Learners &amp; Jobs</div>
-  <div class="story-tab ext" data-tab="connectivity">Connectivity</div>
-  <div class="story-tab ext" data-tab="context">Country Context</div>
-  <div class="story-tab ext" data-tab="priority">Priority Index</div>
-  <div class="story-tab ext" data-tab="ontology">Ontology</div>
-  <span class="nav-grp g-about">About</span>
-  <div class="story-tab" data-tab="about">About</div>
-  <div class="story-tab" data-tab="quality">Data Quality</div>
-  <div class="story-tab" data-tab="sources">Sources</div>
+  <div class="grp-row">
+    <button class="grp on" data-grp="ours">Our learners</button>
+    <button class="grp" data-grp="world">Learners + the world</button>
+    <button class="grp" data-grp="about">About</button>
+  </div>
+  <div class="tab-row">
+    <div class="story-tab active" data-grp="ours" data-tab="overview">Overview</div>
+    <div class="story-tab" data-grp="ours" data-tab="reach">Reach</div>
+    <div class="story-tab" data-grp="ours" data-tab="activation">Activation</div>
+    <div class="story-tab" data-grp="ours" data-tab="gender">Gender</div>
+    <div class="story-tab" data-grp="ours" data-tab="courses">Courses</div>
+    <div class="story-tab" data-grp="ours" data-tab="age">Age</div>
+    <div class="story-tab" data-grp="ours" data-tab="cohort">Cohorts</div>
+    <div class="story-tab" data-grp="ours" data-tab="assessment">Assessment</div>
+    <div class="story-tab" data-grp="ours" data-tab="risk">Dropout Risk</div>
+    <div class="story-tab" data-grp="ours" data-tab="interventions">Interventions</div>
+    <div class="story-tab" data-grp="world" data-tab="labour" hidden>Learners &amp; Jobs</div>
+    <div class="story-tab" data-grp="world" data-tab="connectivity" hidden>Connectivity</div>
+    <div class="story-tab" data-grp="world" data-tab="context" hidden>Country Context</div>
+    <div class="story-tab" data-grp="world" data-tab="priority" hidden>Priority Index</div>
+    <div class="story-tab" data-grp="world" data-tab="ontology" hidden>Ontology</div>
+    <div class="story-tab" data-grp="about" data-tab="about" hidden>Map &amp; key</div>
+    <div class="story-tab" data-grp="about" data-tab="quality" hidden>Data Quality</div>
+    <div class="story-tab" data-grp="about" data-tab="sources" hidden>Sources</div>
+  </div>
 </nav>
 
 <div id="err" class="err-bar" role="alert"></div>
@@ -451,7 +456,7 @@
   <div class="section-head"><div class="section-text">
     <h2>About Truth Map Analytics</h2></div></div>
   <div class="about-lead">Who our learners are, where they are, and how that connects to <b>jobs</b>, <b>internet access</b> and the <b>country around them</b>.</div>
-  <div class="card" data-card="about-map"><div class="card-title">Where the programme is</div><div class="card-sub">Circle size = registered learners · click a circle to zoom · map © OpenStreetMap contributors</div>
+  <div class="card" data-card="about-map"><div class="card-title">Where the programme is</div><div class="card-sub">Circle size = registered learners · click a circle to zoom · map data © OpenStreetMap contributors</div>
     <div id="about-map" class="osm-map"></div></div>
   <div class="grid-3">
     <div class="card about-card" data-card="about-what"><div class="card-title">Read it in this order</div>

@@ -46,6 +46,10 @@
     if (TM.admin.isHidden('tab:' + t) && !TM.admin.isOn()) { firstVisibleTab(); return; }
     TAB = t;
     document.querySelectorAll('#tabs .story-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+    // two-level nav: the group row picks a section, the tab row shows only that section's tabs
+    const grp = document.querySelector(`#tabs .story-tab[data-tab="${t}"]`)?.dataset.grp;
+    document.querySelectorAll('#tabs .grp').forEach(x => x.classList.toggle('on', x.dataset.grp === grp));
+    document.querySelectorAll('#tabs .story-tab').forEach(x => { x.hidden = x.dataset.grp !== grp; });
     document.querySelectorAll('.story-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
     writeHash();
     DIRTY.add(t); // always redraw on show: canvases inside hidden panels have no size
@@ -55,6 +59,10 @@
     const t = [...document.querySelectorAll('#tabs .story-tab')].find(x => !TM.admin.isHidden('tab:' + x.dataset.tab));
     if (t && t.dataset.tab !== TAB) goTab(t.dataset.tab);
   }
+  $('tabs').addEventListener('click', e => {
+    const g = e.target.closest('.grp');
+    if (g) { const first = [...document.querySelectorAll(`#tabs .story-tab[data-grp="${g.dataset.grp}"]`)].find(x => TM.admin.isOn() || !TM.admin.isHidden('tab:' + x.dataset.tab)); if (first) goTab(first.dataset.tab); }
+  });
   $('tabs').addEventListener('click', e => { const t = e.target.closest('.story-tab'); if (t && !e.target.closest('[data-hk-btn]')) goTab(t.dataset.tab); });
 
   // ── hash ──

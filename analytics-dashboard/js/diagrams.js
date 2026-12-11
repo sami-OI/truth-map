@@ -31,12 +31,12 @@
     el.innerHTML = '';
     const by = new Map(W.mapped.map(e => [e.name, e]));
     const max = Math.max(...W.mapped.map(e => e.registered), 1);
-    const color = d3.scaleSequentialLog([1, max], d3.interpolateRgb('#d0f0e2', '#0e6e48'));
+    const color = d3.scaleSequentialLog([1, max], d3.interpolateRgb('#D0E2F5', '#2A5494'));
     const proj = d3.geoNaturalEarth1().fitSize([w, h], TOPO), path = d3.geoPath(proj);
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`);
     const g = svg.append('g');
     g.selectAll('path').data(TOPO.features).join('path').attr('class', d => 'land' + (d.properties.name === ST.entry?.name ? ' sel' : ''))
-      .attr('d', path).attr('fill', d => { const e = by.get(d.properties.name); return e ? color(Math.max(1, e.registered)) : '#eef2ef'; })
+      .attr('d', path).attr('fill', d => { const e = by.get(d.properties.name); return e ? color(Math.max(1, e.registered)) : '#F1F5F9'; })
       .on('mousemove', (ev, d) => { const e = by.get(d.properties.name); showTT(ev, `<b>${esc(e?.label || d.properties.name)}</b><br>${e ? fmt(e.registered) + ' registered learners' + (e.raw.length > 1 ? `<br><small>merged from ${e.raw.map(r => esc(r.name)).join(', ')}</small>` : '') : 'No learners'}`); })
       .on('mouseleave', hideTT).on('click', (ev, d) => { const e = by.get(d.properties.name); if (e) TM.app.openCountry(e); });
     // bubbles for countries
@@ -69,7 +69,7 @@
       d => `<b>${esc(d.label)}</b><br>${fmt(d.value)} learners${d.e.mapped ? '' : '<br>not placed on a country'}`, d => d.e.mapped && TM.app.openCountry(d.e));
   }
   function renderReachTree() {
-    const col = d3.scaleLinear([0, 30, 60, 100], [C.red, C.amber, C.green, '#0e6e48']).clamp(true);
+    const col = d3.scaleLinear([0, 30, 60, 100], [C.red, C.amber, C.green, '#2A5494']).clamp(true);
     treemap('reach-tree', ST.counties.map(c => ({ label: c.name, value: c.registered, c })), d => col(n(d.c.enrolRatePct)),
       d => `<b>${esc(d.label)}</b><br>${fmt(d.c.registered)} registered · ${fmt(d.c.enrolled)} enrolled (${fp(d.c.enrolRatePct)})<br>${fp(d.c.neverLoggedInPct)} never logged in · risk ${d.c.riskScore}`);
   }
@@ -119,7 +119,7 @@
   }
 
   // ════════ ONTOLOGY SCHEMA (TBox) ════════
-  const GROUP_COLOR = { core: '#9ab0a0', actor: C.teal, place: C.green, learning: C.blue, event: C.amber, dimension: '#8a6d3b', analytic: C.purple, external: '#b5651d' };
+  const GROUP_COLOR = { core: '#94A3B8', actor: C.teal, place: C.green, learning: C.blue, event: C.amber, dimension: '#5AADAD', analytic: C.purple, external: '#5AADAD' };
   // hand-placed layout on a 1000 × 480 grid
   const POS = {
     Agent: [70, 40], Organisation: [70, 150], Learner: [250, 150], Place: [470, 40], Country: [470, 120], County: [470, 240],
@@ -136,13 +136,13 @@
     const sx = w / 1000, sy = h / 640, P = id => [POS[id][0] * sx + 20, POS[id][1] * sy + 10];
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w + 40} ${h + 20}`);
     const defs = svg.append('defs');
-    [['arr', '#7c8f83'], ['arr-p', C.purple]].forEach(([id, col]) => defs.append('marker').attr('id', id).attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 9).attr('markerHeight', 9).attr('orient', 'auto')
+    [['arr', '#94A3B8'], ['arr-p', C.purple]].forEach(([id, col]) => defs.append('marker').attr('id', id).attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 9).attr('markerHeight', 9).attr('orient', 'auto')
       .append('path').attr('d', 'M0,0 L10,3 L0,6 z').attr('fill', col));
     const O = TM.ONTO;
     // subclass edges
     O.CLASSES.filter(c => c.parent).forEach(c => {
       const [x1, y1] = P(c.id), [x2, y2] = P(c.parent);
-      svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).attr('stroke', '#c5d3c9').attr('stroke-dasharray', '4 3');
+      svg.append('line').attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2).attr('stroke', '#CBD5E1').attr('stroke-dasharray', '4 3');
     });
     const shown = O.OBJ_PROPS.filter(p => POS[p.domain] && POS[p.range] && !['locatedIn', 'needsAction'].includes(p.id));
     const eg = svg.append('g');
@@ -159,9 +159,9 @@
         const mx = (x1 + x2) / 2 - uy * 18, my = (y1 + y2) / 2 + ux * 18;
         d = `M${x1},${y1} Q${mx},${my} ${x2},${y2}`; lx = mx; ly = my;
       }
-      eg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', analytic ? C.purple : external ? '#b5651d' : '#7c8f83').attr('stroke-width', 1.3).attr('marker-end', `url(#${analytic ? 'arr-p' : 'arr'})`).attr('opacity', .8);
+      eg.append('path').attr('d', d).attr('fill', 'none').attr('stroke', analytic ? C.purple : external ? '#5AADAD' : '#94A3B8').attr('stroke-width', 1.3).attr('marker-end', `url(#${analytic ? 'arr-p' : 'arr'})`).attr('opacity', .8);
       eg.append('text').attr('x', lx).attr('y', ly).attr('text-anchor', 'middle').attr('font-size', 10).attr('font-family', 'ui-monospace, Menlo, monospace')
-        .attr('fill', analytic ? C.purple : '#4a5e52').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3)
+        .attr('fill', analytic ? C.purple : '#475569').attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3)
         .text(p.id + ((p.chars || []).includes('transitive') ? ' ⁺' : ''));
     });
     const ng = svg.append('g').selectAll('g').data(O.CLASSES).join('g').attr('transform', d => `translate(${P(d.id)})`).style('cursor', 'help')
@@ -172,14 +172,14 @@
     ng.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').attr('font-size', 12).attr('font-weight', 600).attr('fill', C.ink).text(d => d.id);
     // legend
     const lg = svg.append('g').attr('transform', `translate(10,${h - 40})`);
-    [['Structural property', '#7c8f83'], ['Analytic / inferred', C.purple], ['Open data', '#b5651d'], ['subClassOf', '#c5d3c9']].forEach(([t, c], i) => {
+    [['Structural property', '#94A3B8'], ['Analytic / inferred', C.purple], ['Open data', '#5AADAD'], ['subClassOf', '#CBD5E1']].forEach(([t, c], i) => {
       lg.append('line').attr('x1', 0).attr('x2', 22).attr('y1', i * 16 - 16).attr('y2', i * 16 - 16).attr('stroke', c).attr('stroke-width', 2).attr('stroke-dasharray', i === 3 ? '4 3' : null);
-      lg.append('text').attr('x', 28).attr('y', i * 16 - 12).attr('font-size', 10.5).attr('fill', '#4a5e52').text(t);
+      lg.append('text').attr('x', 28).attr('y', i * 16 - 12).attr('font-size', 10.5).attr('fill', '#475569').text(t);
     });
   }
 
   // ════════ KNOWLEDGE GRAPH (ABox) ════════
-  const KG_CLASSES = { Country: C.ink, County: C.green, Course: C.blue, AgeGroup: '#8a6d3b', RiskBand: C.purple, RiskSignal: C.red, InterventionTrigger: '#c2417a', Action: C.amber, Assessment: C.teal, ResponseType: '#5c6bc0' };
+  const KG_CLASSES = { Country: C.ink, County: C.green, Course: C.blue, AgeGroup: '#5AADAD', RiskBand: C.purple, RiskSignal: C.red, InterventionTrigger: '#A78BFA', Action: C.amber, Assessment: C.teal, ResponseType: '#64748B' };
   const KG_ON = new Set(Object.keys(KG_CLASSES));
   let SIM = null, GRAPH = null;
   function renderKGFilters() {
@@ -196,7 +196,7 @@
     const { el, w, h } = box('onto-graph'); el.innerHTML = '';
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`);
     svg.append('defs').append('marker').attr('id', 'kg-arr').attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
-      .append('path').attr('d', 'M0,0 L10,3 L0,6 z').attr('fill', '#9ab0a0');
+      .append('path').attr('d', 'M0,0 L10,3 L0,6 z').attr('fill', '#94A3B8');
     const g = svg.append('g');
     svg.call(d3.zoom().scaleExtent([.3, 5]).on('zoom', ev => g.attr('transform', ev.transform)));
     const maxBy = {}; nodes.forEach(d => maxBy[d.cls] = Math.max(maxBy[d.cls] || 1, n(d.value)));
@@ -260,8 +260,8 @@
     const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`);
     const col = d3.scaleLinear([-1, 0, 1], [C.red, '#f6f8f6', C.green]);
     vars.forEach(([, la], i) => {
-      svg.append('text').attr('x', left - 6).attr('y', topm + i * cell + cell / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('font-size', 10.5).attr('fill', '#4a5e52').text(la);
-      svg.append('text').attr('transform', `translate(${left + i * cell + cell / 2},${topm + size + 6}) rotate(40)`).attr('font-size', 10.5).attr('fill', '#4a5e52').text(la);
+      svg.append('text').attr('x', left - 6).attr('y', topm + i * cell + cell / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('font-size', 10.5).attr('fill', '#475569').text(la);
+      svg.append('text').attr('transform', `translate(${left + i * cell + cell / 2},${topm + size + 6}) rotate(40)`).attr('font-size', 10.5).attr('fill', '#475569').text(la);
       vars.forEach((_, j) => {
         const r = M[i][j];
         const gx = svg.append('g').attr('transform', `translate(${left + j * cell},${topm + i * cell})`)
@@ -301,7 +301,7 @@
     const rows = G.I.filter(t => !q || [lbl(t[0]), t[1], String(t[2]), t[4], lbl(t[2])].join(' ').toLowerCase().includes(q));
     $('onto-inf-count').textContent = `${rows.length.toLocaleString()} of ${G.I.length.toLocaleString()} inferred triples.`;
     $('onto-inferred').innerHTML = '<thead><tr><th>Subject</th><th>Predicate</th><th>Object</th><th>Rule</th></tr></thead><tbody>' +
-      rows.slice(0, 400).map(t => `<tr><td>${esc(lbl(t[0]))}</td><td class="mono">${esc(cur(t[1]))}</td><td>${t[3] ? esc(t[2]) : `<span class="mono">${esc(cur(t[2]))}</span>`}</td><td class="mono" style="color:#6d4cb5">${esc(t[4])}</td></tr>`).join('') +
+      rows.slice(0, 400).map(t => `<tr><td>${esc(lbl(t[0]))}</td><td class="mono">${esc(cur(t[1]))}</td><td>${t[3] ? esc(t[2]) : `<span class="mono">${esc(cur(t[2]))}</span>`}</td><td class="mono" style="color:#6D28D9">${esc(t[4])}</td></tr>`).join('') +
       (rows.length > 400 ? `<tr><td colspan="4" class="fb-note">… ${rows.length - 400} more: download Turtle or JSON-LD for all of them.</td></tr>` : '') + '</tbody>';
   }
   function download(name, text, type) {

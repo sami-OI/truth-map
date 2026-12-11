@@ -163,12 +163,12 @@
 
   // ── 4. Priority Index + convergence ──
   const SIGNALS = {
-    access: { label: 'Never logged in', color: '#6d4cb5', src: 'Truth Map' },
-    assignment: { label: 'Logged in, not enrolled', color: '#2a78d6', src: 'Truth Map' },
-    stall: { label: 'Enrolled, not completing', color: '#1d7ea8', src: 'Truth Map' },
-    gender: { label: 'Low female share', color: '#e89a2a', src: 'Truth Map' },
-    connectivity: { label: 'Internet outages (province)', color: '#d14a2e', src: 'IODA' },
-    demandGap: { label: 'Few local vacancies', color: '#8a6d3b', src: 'KLMIS' },
+    access: { label: 'Never logged in', color: '#6D28D9', src: 'Truth Map' },
+    assignment: { label: 'Logged in, not enrolled', color: '#2A5494', src: 'Truth Map' },
+    stall: { label: 'Enrolled, not completing', color: '#5AADAD', src: 'Truth Map' },
+    gender: { label: 'Low female share', color: '#80C5C5', src: 'Truth Map' },
+    connectivity: { label: 'Internet outages (province)', color: '#8B5CF6', src: 'IODA' },
+    demandGap: { label: 'Few local vacancies', color: '#5AADAD', src: 'KLMIS' },
   };
   A.SIGNALS = SIGNALS;
   function priorityIndex() {

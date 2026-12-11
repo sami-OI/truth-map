@@ -4,8 +4,8 @@
 (function () {
   const { n, pctOf, fp } = TM;
   const ST = TM.ST;
-  const C = { green: '#1a9e6a', amber: '#e89a2a', red: '#d14a2e', teal: '#1d7ea8', purple: '#6d4cb5', blue: '#2a78d6', grey: '#9e9e9e', ink: '#0f1a14' };
-  const PAL = ['#1a9e6a', '#2a78d6', '#e89a2a', '#6d4cb5', '#d14a2e', '#1d7ea8', '#8a6d3b', '#c2417a', '#4f7d2a', '#5c6bc0'];
+  const C = { green: '#396FB9', amber: '#80C5C5', red: '#8B5CF6', teal: '#5AADAD', purple: '#6D28D9', blue: '#2A5494', grey: '#9e9e9e', ink: '#0F172A' };
+  const PAL = ['#396FB9', '#80C5C5', '#8B5CF6', '#2A5494', '#5AADAD', '#A78BFA', '#9CC3E6', '#6D28D9', '#94A3B8', '#3E8C8C'];
   const BAND = { high: C.purple, medium: C.amber, low: C.green };
   const hexA = (h, a) => { const v = parseInt(h.slice(1), 16); return `rgba(${v >> 16 & 255},${v >> 8 & 255},${v & 255},${a})`; };
   const tier = (v, hi, lo) => v == null ? C.grey : v >= hi ? C.green : v >= lo ? C.amber : C.red;
@@ -17,9 +17,9 @@
 
   Chart.defaults.font.family = "-apple-system, 'Segoe UI', Arial, sans-serif";
   Chart.defaults.font.size = 11;
-  Chart.defaults.color = '#4a5e52';
+  Chart.defaults.color = '#475569';
   Chart.defaults.plugins.legend.labels.boxWidth = 10;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#0f1a14';
+  Chart.defaults.plugins.tooltip.backgroundColor = '#0F172A';
   Chart.defaults.maintainAspectRatio = false;
   Chart.defaults.animation.duration = 400;
 
@@ -38,7 +38,7 @@
     clearEmpty(el);
     const d = document.createElement('div'); d.className = 'empty'; d.textContent = msg; el.parentElement.appendChild(d);
   }
-  const grid = { color: '#eef3ef' };
+  const grid = { color: '#EEF2F6' };
   const pctAxis = (extra = {}) => ({ min: 0, max: 100, grid, ticks: { callback: v => v + '%' }, ...extra });
   const cntAxis = (extra = {}) => ({ grid, beginAtZero: true, ticks: { precision: 0, callback: v => Number(v).toLocaleString() }, ...extra });
   // horizontal reference line plugin (per-chart option refLines: [{y|x, color, label}])
@@ -217,7 +217,7 @@
   }
   function renderMatrix() {
     const M = ST.matrixFor === ST.entry?.key ? ST.matrix : null;
-    if (!M) { $('crs-matrix').innerHTML = '<tbody><tr><td style="color:#8a9f91;font-weight:400">Loading county × course matrix…</td></tr></tbody>'; return; }
+    if (!M) { $('crs-matrix').innerHTML = '<tbody><tr><td style="color:#94A3B8;font-weight:400">Loading county × course matrix…</td></tr></tbody>'; return; }
     const courses = M.filter(m => m.rows.length);
     const names = [...new Set(courses.flatMap(m => m.rows.filter(r => r.name !== TM.UNSPECIFIED).map(r => r.name)))];
     const reg = nm => Math.max(...courses.map(m => m.rows.find(r => r.name === nm)?.registered || 0));
@@ -235,7 +235,7 @@
     else mk('c-age-radar', { type: 'radar', data: { labels: ages, datasets: cb.map((c, i) => ({ label: short(TM.courseTitle(c), 22),
       data: ages.map(a => c.ages[a]?.enrolled ? +(c.ages[a].completed / c.ages[a].enrolled * 100).toFixed(1) : null),
       borderColor: PAL[i % PAL.length], backgroundColor: hexA(PAL[i % PAL.length], .08), borderWidth: c.courseId === ST.courseId ? 3 : 1.5, pointRadius: 2 })) },
-      options: { scales: { r: { min: 0, max: 100, ticks: { callback: v => v + '%', backdropColor: 'transparent' }, grid: { color: '#e3ebe5' } } } } });
+      options: { scales: { r: { min: 0, max: 100, ticks: { callback: v => v + '%', backdropColor: 'transparent' }, grid: { color: '#E2E8F0' } } } } });
     const ag = ST.ages.filter(a => a.registered), c = curCB();
     if (!ag.length) empty('c-age-rates', 'No age-group data.');
     else mk('c-age-rates', { type: 'bar', data: { labels: ag.map(a => a.name), datasets: [
