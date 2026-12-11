@@ -291,3 +291,22 @@ body.admin .story-tab { padding-right: 38px; }
 .live-badge.err { background: #EDE9FE; color: #6D28D9; }
 .live-badge.stale { background: #D0E2F5; color: #2A5494; }
 .masthead .btn, .masthead button { color: var(--ink); }
+
+/* ── "What the data adds up to": plain-language rule boxes ── */
+.onto-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.og { border: 1px solid var(--border); border-left: 5px solid #94A3B8; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.og.t-bad { border-left-color: #8B5CF6; background: #FAF8FF; }
+.og.t-warn { border-left-color: #80C5C5; background: #F5FBFB; }
+.og.t-good { border-left-color: #396FB9; background: #F5F9FE; }
+.og-n { font-size: 34px; font-weight: 700; line-height: 1; color: var(--ink); }
+.og-n small { font-size: 13px; font-weight: 400; color: var(--ink-ghost); }
+.og-name { font-size: 15px; font-weight: 700; margin-top: 6px; }
+.og-rule { font-size: 12px; color: var(--ink-muted); margin: 2px 0 10px; }
+.og-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.og-list span { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #F1F5F9; }
+.og-list .more { background: none; color: var(--ink-ghost); }
+.align-table.plain td { font-size: 13px; padding: 9px 10px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+details.adv { margin-top: 26px; border: 1px dashed var(--border); border-radius: 14px; padding: 4px 18px; background: #fff; }
+details.adv > summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--ink-muted); }
+details.adv[open] > summary { margin-bottom: 12px; }

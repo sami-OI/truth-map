@@ -198,7 +198,7 @@
     svg.append('defs').append('marker').attr('id', 'kg-arr').attr('viewBox', '0 0 10 6').attr('refX', 10).attr('refY', 3).attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
       .append('path').attr('d', 'M0,0 L10,3 L0,6 z').attr('fill', '#94A3B8');
     const g = svg.append('g');
-    svg.call(d3.zoom().scaleExtent([.3, 5]).on('zoom', ev => g.attr('transform', ev.transform)));
+    const zoom = d3.zoom().scaleExtent([.3, 5]).on('zoom', ev => g.attr('transform', ev.transform)); svg.call(zoom);
     const maxBy = {}; nodes.forEach(d => maxBy[d.cls] = Math.max(maxBy[d.cls] || 1, n(d.value)));
     const R = d => d.cls === 'Country' ? 22 : d.cls === 'County' ? 5 + Math.sqrt(n(d.value) / maxBy.County) * 16 : 7 + Math.sqrt(n(d.value) / maxBy[d.cls]) * 8;
     const fill = d => d.cls === 'County' ? BAND[d.row.riskBand] : d.cls === 'RiskBand' ? BAND[d.band] : d.cls === 'Course' && d.selected ? C.green : KG_CLASSES[d.cls];
@@ -221,6 +221,11 @@
     node.append('text').attr('x', d => R(d) + 3).attr('dy', '0.35em').attr('font-size', d => d.cls === 'County' ? 9.5 : 10.5).attr('fill', C.ink)
       .attr('paint-order', 'stroke').attr('stroke', '#fff').attr('stroke-width', 3)
       .text(d => d.cls === 'County' && n(d.value) < maxBy.County * .03 ? '' : short(d.label, 22));
+    SIM.on('end', () => { // fit the whole graph in view
+      const b = g.node().getBBox(); if (!b.width) return;
+      const k = Math.min(2, .92 * Math.min(w / b.width, h / b.height));
+      svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity.translate(w / 2 - k * (b.x + b.width / 2), h / 2 - k * (b.y + b.height / 2)).scale(k));
+    });
     SIM.on('tick', () => {
       link.each(function (d) {
         const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y, len = Math.hypot(dx, dy) || 1, r = R(d.target) + 2;
@@ -274,8 +279,60 @@
   }
 
   // ════════ ONTOLOGY PANEL ════════
+  // plain words for the reasoner's classes and actions
+  const PLAIN = {
+    ActivationCrisisCounty: ['Most never logged in', 'more than half of learners never logged in', 'bad'],
+    GenderGapCounty: ['Few women', 'fewer than 35% of learners are women', 'bad'],
+    FemaleAccessGapCounty: ['Women log in less', 'women are 15+ points more likely never to log in', 'bad'],
+    FemaleEnrolmentDropCounty: ['Women drop before enrolling', 'share of women falls 15+ points from sign-up to enrolment', 'bad'],
+    LowEnrolmentCounty: ['Few enrol', 'under 30% of learners enrol on a course', 'warn'],
+    StalledCohortCounty: ['Few finish', 'under 30% expected to complete', 'warn'],
+    HighRiskCounty: ['High dropout risk', 'risk score above 45 out of 100', 'bad'],
+    ParityCounty: ['Gender balance', 'at least 45% of learners are women', 'good'],
+    StrongActivationCounty: ['Strong log-in', '60% or more have logged in', 'good'],
+    ConnectivityConstrainedCounty: ['Internet may be the cause', 'frequent outages and most never logged in', 'warn'],
+    HighDemandCounty: ['Lots of jobs per learner', 'top third for job vacancies per learner', 'good'],
+  };
+  const ACTION_TXT = {
+    ONBOARDING_OUTREACH: 'Help them log in', COURSE_ASSIGNMENT_FOLLOWUP: 'Get them onto a course', REENGAGEMENT_CAMPAIGN: 'Nudge them to finish',
+    WOMENS_OUTREACH_PARTNERSHIP: 'Reach more women', FIELD_TEAM_VISIT: 'Send the field team', MONITOR: 'Keep watching',
+  };
+  const actionTxt = a => ACTION_TXT[a] || String(a || '').replace(/_/g, ' ').toLowerCase().replace(/^./, x => x.toUpperCase());
+  const RANK = { bad: 0, warn: 1, good: 2 };
+
   function renderOntology() {
     const G = GRAPH = TM.ONTO.build(), O = TM.ONTO;
+    const hits = O.DEFINED.filter(d => PLAIN[d.id]).map(d => ({ d, p: PLAIN[d.id], members: G.I.filter(t => t[1] === 'rdf:type' && t[2] === 'tm:' + d.id).map(t => G.nodes.find(x => x.id === t[0])?.label || t[0]) }))
+      .filter(x => x.members.length).sort((a, b) => RANK[a.p[2]] - RANK[b.p[2]] || b.members.length - a.members.length);
+    const total = ST.counties.filter(c => c.name !== 'Unspecified').length;
+    $('onto-groups').innerHTML = hits.length ? hits.map(({ p: [name, rule, tone], members }) => `<div class="og t-${tone}">
+      <div class="og-n">${members.length}<small> of ${total}</small></div><div class="og-name">${esc(name)}</div><div class="og-rule">${esc(rule)}</div>
+      <div class="og-list">${members.slice(0, 6).map(m => `<span>${esc(m)}</span>`).join('')}${members.length > 6 ? `<span class="more">+${members.length - 6} more</span>` : ''}</div></div>`).join('')
+      : '<div class="empty">No county matches any rule for this selection.</div>';
+
+    // actions × risk band
+    const cs = ST.counties.filter(c => c.atRisk > 0 && c.name !== 'Unspecified');
+    const acts = [...new Set(cs.map(c => c.action))].sort((a, b) => d3.sum(cs.filter(c => c.action === b), c => c.atRisk) - d3.sum(cs.filter(c => c.action === a), c => c.atRisk));
+    const BL = { high: 'High risk', medium: 'Medium risk', low: 'Low risk' };
+    TM.charts.mk('c-onto-actions', { type: 'bar', data: { labels: acts.map(a => `${actionTxt(a)} · ${fmt(d3.sum(cs.filter(c => c.action === a), c => c.atRisk))}`), datasets: ['high', 'medium', 'low'].map(b => ({ label: BL[b], backgroundColor: BAND[b], borderRadius: 4,
+        data: acts.map(a => d3.sum(cs.filter(c => c.action === a && c.riskBand === b), c => c.atRisk)) })) },
+      options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: x => `${x.dataset.label}: ${fmt(x.raw)} learners` } } },
+        scales: { x: { stacked: true, title: { display: true, text: 'learners at risk' } }, y: { stacked: true, ticks: { font: { size: 13, weight: 600 } } } } } });
+    const top = acts[0], topN = top ? d3.sum(cs.filter(c => c.action === top), c => c.atRisk) : 0, all = d3.sum(cs, c => c.atRisk);
+    $('onto-actions-i').innerHTML = top ? `<b class="big-i">${actionTxt(top)}</b> covers ${Math.round(topN / all * 100)}% of learners at risk (${fmt(topN)}).` : '';
+
+    // county by county
+    const rows = cs.slice().sort((a, b) => b.atRisk - a.atRisk).slice(0, 12);
+    $('onto-plain').innerHTML = '<thead><tr><th>County</th><th class="num">At risk</th><th>Main problem <small>(colour = risk)</small></th><th>Do this</th></tr></thead><tbody>' +
+      rows.map(c => `<tr><td><b>${esc(c.name)}</b></td><td class="num">${fmt(c.atRisk)}</td><td><span class="chip" style="background:${hexA(BAND[c.riskBand], .22)};color:#0F172A" title="${c.riskBand} risk">${esc(TM.RISK_PARTS[c.riskDriver]?.label || '')}</span></td><td>${esc(actionTxt(c.action))}</td></tr>`).join('') + '</tbody>';
+
+    const adv = $('onto-adv');
+    if (!adv.dataset.wired) { adv.dataset.wired = 1; adv.addEventListener('toggle', () => { if (adv.open) renderOntologyAdvanced(); }); }
+    if (adv.open) renderOntologyAdvanced();
+  }
+
+  function renderOntologyAdvanced() {
+    const G = GRAPH, O = TM.ONTO; if (!G) return;
     const indiv = new Set(G.T.filter(t => t[1] === 'rdf:type').map(t => t[0]));
     const definedHits = O.DEFINED.map(d => ({ d, members: G.I.filter(t => t[1] === 'rdf:type' && t[2] === 'tm:' + d.id).map(t => G.nodes.find(x => x.id === t[0])?.label || t[0]) }));
     $('onto-stats').innerHTML = [[O.CLASSES.length + O.DEFINED.length, 'Classes', `${O.DEFINED.length} defined`], [O.OBJ_PROPS.length + O.DATA_PROPS.length, 'Properties', `${O.OBJ_PROPS.length} object · ${O.DATA_PROPS.length} data`],
@@ -285,9 +342,9 @@
     renderSchema();
     renderKGFilters(); renderGraph();
     const sel = G.nodes.find(x => x.cls === 'Country'); if (sel) inspect(sel.id);
-    renderOntoSankey(); renderCorr(); TM.charts.renderOntoChain();
-    $('onto-defined').innerHTML = '<thead><tr><th>Class</th><th>Definition</th><th class="num">Members</th><th>Counties</th></tr></thead><tbody>' +
-      definedHits.map(({ d, members }) => `<tr><td class="mono">tm:${d.id}</td><td class="mono">${esc(d.dl)}</td><td class="num">${members.length}</td><td>${esc(members.slice(0, 8).join(', '))}${members.length > 8 ? '…' : ''}</td></tr>`).join('') + '</tbody>';
+    renderCorr(); TM.charts.renderOntoChain();
+    $('onto-defined').innerHTML = '<thead><tr><th>Class</th><th>Plain words</th><th>Definition</th><th class="num">Counties</th></tr></thead><tbody>' +
+      definedHits.map(({ d, members }) => `<tr><td class="mono">tm:${d.id}</td><td>${esc(PLAIN[d.id]?.[1] || '')}</td><td class="mono">${esc(d.dl)}</td><td class="num">${members.length}</td></tr>`).join('') + '</tbody>';
     renderInferred();
     $('onto-props').innerHTML = '<thead><tr><th>Property</th><th>Domain → Range</th><th>Characteristics</th><th>Source</th></tr></thead><tbody>' +
       O.OBJ_PROPS.map(p => `<tr><td class="mono">tm:${p.id}</td><td>${p.domain} → ${p.range}</td><td class="mono">${[...(p.chars || []), p.inverse ? 'inverseOf ' + p.inverse : '', p.chain ? 'chain ' + p.chain.join(' ∘ ') : ''].filter(Boolean).join(', ')}</td><td class="mono">${esc(p.src)}</td></tr>`).join('') + '</tbody>';

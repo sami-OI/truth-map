@@ -20,12 +20,12 @@
       MAP = L.map(el, { zoomSnap: .25, minZoom: 2, scrollWheelZoom: false, attributionControl: true });
       MAP.attributionControl.setPrefix(false);
       // OpenStreetMap standard tiles (light use, attribution required). Override with CFG.aboutTiles = {url, attribution}.
-      // tile.openstreetmap.org refuses embedded apps (blank referrer → "Access blocked"), so OpenStreetMap
-      // data is drawn by OSM France first, falling back to Esri's street map (also OSM-based) if that fails.
+      // English place names: Esri's street map first (works inside the Webflow iframe), then OSM France.
+      // tile.openstreetmap.org itself refuses embedded pages, so it is not used.
       const OSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
       const chain = [TM.CFG.aboutTiles,
-        { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', subdomains: 'abc', attribution: OSM + ' · tiles © OSM France' },
-        { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: OSM + ' · Tiles © Esri, HERE, Garmin' }].filter(Boolean);
+        { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attribution: 'Tiles © Esri · Sources: Esri, HERE, Garmin, ' + OSM },
+        { url: 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', subdomains: 'abc', attribution: OSM + ' · tiles © OSM France' }].filter(Boolean);
       let i = 0, errs = 0, layer;
       const use = () => {
         if (layer) layer.remove();

@@ -100,8 +100,13 @@
       return { tone: cv.length ? 'bad' : 'warn', big: `Act first in ${b(r.slice(0, 3).map(x => x.name).join(', '))}.`, so: `${cv.length} ${units()} have several problems at once (◆). One fix won't be enough there.` };
     },
     ontology() {
-      const g = TM.ONTO.build();
-      return { tone: 'info', big: `${b(f(g.T.length))} facts from the data, ${b(f(g.I.length))} worked out from them.`, so: 'Every number links back to its source and the rule that made it.' };
+      const cs = ST.counties.filter(c => c.name !== TM.UNSPECIFIED && c.name !== 'Unknown');
+      const act = cs.filter(c => (c.triggers || []).length);
+      if (!cs.length) return null;
+      const login = cs.filter(c => c.neverLoggedInPct > 50).length;
+      return { tone: act.length / cs.length > .5 ? 'bad' : act.length ? 'warn' : 'good',
+        big: `${b(act.length)} of ${cs.length} ${units()} need action.`,
+        so: login ? `In ${login} of them most learners never logged in: getting people to log in is the first fix.` : 'Pick the biggest box below and start there.' };
     },
     quality() {
       const t = ST.counties.reduce((s, c) => s + c.registered, 0), u = ST.counties.filter(c => c.name === TM.UNSPECIFIED || c.name === 'Unknown').reduce((s, c) => s + c.registered, 0);

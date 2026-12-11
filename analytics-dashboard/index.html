@@ -77,7 +77,7 @@
     <div class="story-tab" data-grp="world" data-tab="connectivity" hidden>Connectivity</div>
     <div class="story-tab" data-grp="world" data-tab="context" hidden>Country Context</div>
     <div class="story-tab" data-grp="world" data-tab="priority" hidden>Priority Index</div>
-    <div class="story-tab" data-grp="world" data-tab="ontology" hidden>Ontology</div>
+    <div class="story-tab" data-grp="world" data-tab="ontology" hidden>What it adds up to</div>
     <div class="story-tab" data-grp="about" data-tab="about" hidden>Map &amp; key</div>
     <div class="story-tab" data-grp="about" data-tab="quality" hidden>Data Quality</div>
     <div class="story-tab" data-grp="about" data-tab="sources" hidden>Sources</div>
@@ -312,42 +312,49 @@
 
 <!-- ═════ ONTOLOGY ═════ -->
 <section class="story-panel" id="panel-ontology">
-  <div class="section-head"><div class="section-number">10</div><div class="section-text">
-    <h2>The Truth Map Learning Ontology</h2></div></div>
+  <div class="section-head"><div class="section-text">
+    <h2>What the data adds up to</h2></div></div>
   <div class="verdict" id="v-ontology"></div>
-  <div class="onto-stats" id="onto-stats"></div>
-  <div class="card" data-card="onto-schema"><div class="card-title">Schema (TBox)</div><div class="card-sub">Classes and object properties. Hover a class for its definition. Dashed = subclass of.</div>
+  <div class="card" data-card="onto-groups"><div class="card-title">Which counties have which problem</div><div class="card-sub">Each box is a rule run on the live numbers. Counties can be in more than one box.</div>
+    <div class="onto-groups" id="onto-groups"></div></div>
+  <div class="grid-2">
+    <div class="card" data-card="onto-sankey"><div class="card-title">What to do, and for how many learners</div><div class="card-sub">Learners at risk, grouped by the action their county needs</div>
+      <div class="chart-wrap h380"><canvas id="c-onto-actions"></canvas></div><div class="insight" id="onto-actions-i"></div></div>
+    <div class="card" data-card="onto-plain"><div class="card-title">County by county</div><div class="card-sub">Counties with the most learners at risk</div>
+      <div class="tbl-wrap"><table class="align-table plain" id="onto-plain"></table></div></div>
+  </div>
+  <details class="adv" id="onto-adv">
+    <summary>For the data team: full ontology, knowledge graph, rules and exports</summary>
+    <div class="onto-stats" id="onto-stats"></div>
+    <div class="card" data-card="onto-schema"><div class="card-title">Schema (TBox)</div><div class="card-sub">Classes and object properties. Hover a class for its definition. Dashed = subclass of.</div>
     <div id="onto-schema" class="d3-box h560"></div></div>
-  <div class="grid-3">
+    <div class="grid-3">
     <div class="card span-2" data-card="onto-graph"><div class="card-title">Live knowledge graph (ABox)</div>
       <div class="card-sub">Individuals from the current country and course. Drag to move, scroll to zoom, click for its triples. Dashed edges are inferred.</div>
       <div class="kg-filters" id="kg-filters"></div>
       <div id="onto-graph" class="d3-box h560"></div></div>
     <div class="card" data-card="onto-inspect"><div class="card-title">Inspector</div><div class="card-sub">Click any node in the graph</div>
       <div id="onto-inspect" class="inspect">Nothing selected yet.</div></div>
-  </div>
-  <div class="grid-2">
-    <div class="card" data-card="onto-sankey"><div class="card-title">Reasoning flow</div><div class="card-sub">Risk band → main driver → recommended action · width = learners at risk</div>
-      <div id="onto-sankey" class="d3-box h380"></div></div>
-    <div class="card" data-card="onto-defined"><div class="card-title">Defined classes</div><div class="card-sub">Description-logic definitions and the counties the reasoner places in each</div>
-      <div class="tbl-wrap"><table class="align-table" id="onto-defined"></table></div></div>
-  </div>
-  <div class="grid-2">
+    </div>
+    <div class="grid-2">
     <div class="card" data-card="onto-corr"><div class="card-title">Correlation matrix</div><div class="card-sub">Pearson r between county properties (n = counties with ≥ 10 learners)</div>
       <div id="onto-corr" class="d3-box h380"></div></div>
     <div class="card" data-card="onto-chain"><div class="card-title">Relationship chain health</div><div class="card-sub">Share of learners who make each edge of the chain</div>
       <div class="chart-wrap h380"><canvas id="c-onto-chain"></canvas></div><div class="insight" id="onto-chain-i"></div></div>
-  </div>
-  <div class="card" data-card="onto-inferred"><div class="card-title">Inferred facts</div>
+    </div>
+    <div class="card" data-card="onto-inferred"><div class="card-title">Inferred facts</div>
     <div class="card-sub"><span id="onto-inf-count"></span> Filter: <input id="onto-inf-q" class="inp" placeholder="county, rule or class…">
       <span class="exp-btns"><button class="btn sm" id="exp-ttl">⬇ Turtle (.ttl)</button><button class="btn sm" id="exp-jsonld">⬇ JSON-LD</button><button class="btn sm" id="exp-csv">⬇ County CSV</button></span></div>
     <div class="tbl-wrap tall"><table class="align-table" id="onto-inferred"></table></div></div>
-  <div class="grid-2">
+    <div class="grid-2">
     <div class="card" data-card="onto-props"><div class="card-title">Object properties</div><div class="card-sub">Domain → range, characteristics and data source</div>
       <div class="tbl-wrap"><table class="align-table" id="onto-props"></table></div></div>
     <div class="card" data-card="onto-lineage"><div class="card-title">Data lineage</div><div class="card-sub">Datatype property ← API endpoint / formula</div>
       <div class="tbl-wrap"><table class="align-table" id="onto-lineage"></table></div></div>
-  </div>
+    </div>
+    <div class="card" data-card="onto-defined"><div class="card-title">Rule definitions (description logic)</div>
+      <div class="tbl-wrap"><table class="align-table" id="onto-defined"></table></div></div>
+  </details>
 </section>
 
 <!-- ═════ COUNTRY CONTEXT ═════ -->
@@ -375,7 +382,7 @@
     <h2>Are we training where the jobs are?</h2></div></div>
   <div class="verdict" id="v-labour"></div>
   <div class="msg" id="lm-msg"></div>
-  <div class="card" data-card="lm-chain"><div class="card-title">How our data connects to the job market</div><div class="card-sub">Green = Truth Map · brown = KLMIS job vacancies · lines = how they join</div>
+  <div class="card" data-card="lm-chain"><div class="card-title">How our data connects to the job market</div><div class="card-sub">Blue = our data · teal = Kenya job market data (KLMIS) · lines = how they join</div>
     <div id="lm-chain" class="d3-box h240"></div></div>
   <div class="grid-2">
     <div class="card" data-card="lm-butterfly"><div class="card-title">Our learners vs Kenya's jobs</div><div class="card-sub">Share of our learners (left) and of advertised jobs (right) in each county</div>

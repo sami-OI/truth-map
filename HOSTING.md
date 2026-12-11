@@ -118,7 +118,7 @@ npm run analytics:cdn                 # uses DASHBOARD_ANALYTICS_VERSION, else D
 | `cdn/truth-map-analytics.js` | GitHub, served by jsDelivr | No (checked at build) |
 | `handoff/analytics-webflow-embed.html` | Webflow Code Embed | **Yes**, never commit |
 
-1. Check `https://cdn.jsdelivr.net/gh/sami-OI/truth-map@v1.3.1/cdn/truth-map-analytics.js` opens.
+1. Check `https://cdn.jsdelivr.net/gh/sami-OI/truth-map@v1.3.2/cdn/truth-map-analytics.js` opens.
 2. In Webflow, make a page (e.g. `/analytics`), add a full-width Section, add a **Code Embed**.
 3. Paste `handoff/analytics-webflow-embed.html`, save, publish to staging, open the published page.
 
